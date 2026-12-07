@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Long2Viral" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <title>Long2Viral — AI Shorts Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #06080c;
+      --bg-card: linear-gradient(155deg, rgba(24, 30, 42, 0.9) 0%, rgba(12, 16, 24, 0.95) 100%);
+      --bg-sub: rgba(11, 14, 21, 0.88);
+      --border-col: rgba(255, 255, 255, 0.09);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #a3e635;
+      --accent-2: #10b981;
+      --accent-soft: rgba(163, 230, 53, 0.14);
+      --accent-glow: rgba(163, 230, 53, 0.22);
+
+      --tone-1: #a3e635; --tone-1-soft: rgba(163, 230, 53, 0.14);
+      --tone-2: #34d399; --tone-2-soft: rgba(52, 211, 153, 0.14);
+      --tone-3: #22d3ee; --tone-3-soft: rgba(34, 211, 238, 0.14);
+      --tone-4: #fbbf24; --tone-4-soft: rgba(251, 191, 36, 0.14);
+      --tone-5: #f472b6; --tone-5-soft: rgba(244, 114, 182, 0.14);
+      --tone-6: #38bdf8; --tone-6-soft: rgba(56, 189, 248, 0.14);
+
+    }
+    html.light {
+      --bg-main: #f1f5f9;
+      --bg-card: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 247, 251, 0.92) 100%);
+      --bg-sub: rgba(235, 240, 247, 0.9);
+      --border-col: rgba(15, 23, 42, 0.09);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% -10%, var(--accent-glow), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 95% 20%, var(--tone-3-soft), transparent 60%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-col);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(16px);
+    }
+    html.light .app-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px -10px rgba(15, 23, 42, 0.1);
+    }
+    .app-sub { background: var(--bg-sub); border: 1px solid var(--border-col); }
+    .text-muted { color: var(--text-muted); }
+    .app-card, .home-card, .clip-list-card, .accent-btn, button {
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.22s ease, box-shadow 0.24s ease, filter 0.2s ease;
+    }
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #060904;
+      box-shadow: 0 8px 24px -6px var(--accent-glow);
+      position: relative;
+      overflow: hidden;
+    }
+    .accent-btn:hover { filter: brightness(1.07); transform: translateY(-0.5px); }
+    .accent-btn:active, .home-card:active, .clip-list-card:active { transform: scale(0.975) !important; }
+    .accent-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .accent-btn::after {
+      content: "";
+      position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+      pointer-events: none;
+    }
+    .accent-btn:hover::after { animation: shimmerSweep 0.75s ease forwards; }
+    .accent-text {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html.light .accent-text {
+      background: linear-gradient(135deg, #3f6212 0%, #047857 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .accent-pill {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(255,255,255,0.03));
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    html.light .accent-pill { color: #365314; }
+    .accent-border { border: 2px solid var(--accent) !important; box-shadow: 0 0 16px -4px var(--accent-glow); }
+    .accent-left-border { border-left: 4px solid var(--accent) !important; }
+    .accent-ring { box-shadow: 0 0 0 2px var(--accent) !important; }
+    .hero-grad-text {
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html.light .hero-grad-text {
+      background: linear-gradient(180deg, #0f172a 30%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-icon-tile {
+      background: linear-gradient(145deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px -6px var(--accent-glow);
+      backdrop-filter: blur(12px);
+      color: var(--accent);
+    }
+    html.light .glass-icon-tile {
+      background: linear-gradient(145deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.7) 100%);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: #365314;
+    }
+    .home-card, .clip-list-card { position: relative; }
+    .home-card::before, .clip-list-card::before {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+    .home-card:hover::before, .home-card:active::before, .home-card.card-active::before,
+    .clip-list-card:hover::before, .clip-list-card:active::before { opacity: 1; }
+    .home-card:hover .glass-icon-tile, .home-card:active .glass-icon-tile {
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -4px var(--accent-glow);
+      transform: scale(1.04);
+    }
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes auraPulse {
+      0%, 100% { box-shadow: 0 6px 20px -4px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.16); }
+      50% { box-shadow: 0 8px 28px 0px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.28); }
+    }
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter { animation: screenEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .logo-aura { animation: auraPulse 3.2s ease-in-out infinite; }
+    .modal-pop { animation: modalSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 1px var(--accent-glow);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 9999px; }
+
+    .tile-t1 { background: linear-gradient(145deg, var(--tone-1-soft), rgba(255,255,255,0.03)); color: var(--tone-1); border-color: rgba(255,255,255,0.14); }
+    .tile-t2 { background: linear-gradient(145deg, var(--tone-2-soft), rgba(255,255,255,0.03)); color: var(--tone-2); border-color: rgba(255,255,255,0.14); }
+    .tile-t3 { background: linear-gradient(145deg, var(--tone-3-soft), rgba(255,255,255,0.03)); color: var(--tone-3); border-color: rgba(255,255,255,0.14); }
+    .tile-t4 { background: linear-gradient(145deg, var(--tone-4-soft), rgba(255,255,255,0.03)); color: var(--tone-4); border-color: rgba(255,255,255,0.14); }
+    .tile-t5 { background: linear-gradient(145deg, var(--tone-5-soft), rgba(255,255,255,0.03)); color: var(--tone-5); border-color: rgba(255,255,255,0.14); }
+    .tile-t6 { background: linear-gradient(145deg, var(--tone-6-soft), rgba(255,255,255,0.03)); color: var(--tone-6); border-color: rgba(255,255,255,0.14); }
+    .badge-t5 { background: var(--tone-5-soft); border: 1px solid var(--tone-5); color: var(--tone-5); }
+    .btn-alt-grad { background: linear-gradient(135deg, var(--tone-3-soft), var(--tone-2-soft)); border: 1px solid rgba(255,255,255,0.14); }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden file pickers & media -->
+  <input id="globalVideoInput" type="file" accept="video/*" class="hidden" />
+  <input id="instructionsFileInput" type="file" accept=".txt,.md" class="hidden" />
+  <input id="transcriptFileInput" type="file" accept=".srt,.vtt,.txt" class="hidden" />
+  <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="musicFileInput" type="file" accept="audio/*" class="hidden" />
+  <input id="memeFilesInput" type="file" accept="video/*,image/*" multiple class="hidden" />
+  <video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+  <video id="memeVideoPlayer" playsinline crossorigin="anonymous" class="hidden"></video>
+  <audio id="bgMusicPlayer" loop class="hidden"></audio>
+
+  <div class="flex-1 w-full max-w-md mx-auto flex flex-col min-h-screen relative">
+
+    <!-- ==================== 1. ORIGINAL FLAGSHIP HOME (CREATE) ==================== -->
+    <section id="screenHome" class="flex-1 flex flex-col pb-24">
+      <header class="px-4 pt-4 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="logo-aura w-10 h-10 rounded-2xl bg-gradient-to-br from-[#161c26] to-[#080a0f] border border-white/15 flex items-center justify-center shadow-lg relative overflow-hidden">
+            <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="l2vGrad" x1="4" y1="34" x2="36" y2="6" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="var(--accent)" />
+                  <stop offset="100%" stop-color="var(--accent-2)" />
+                </linearGradient>
+              </defs>
+              <rect x="4" y="15" width="12" height="10" rx="2.5" fill="url(#l2vGrad)" opacity="0.45" />
+              <path d="M13 28L20 12" stroke="url(#l2vGrad)" stroke-width="2.4" stroke-linecap="round" />
+              <rect x="21" y="7" width="13" height="24" rx="3.5" stroke="url(#l2vGrad)" stroke-width="2.4" fill="rgba(255,255,255,0.04)" />
+              <path d="M25.5 15.2C25.5 14.4 26.4 13.9 27.1 14.3L30.8 16.6C31.4 17 31.4 17.9 30.8 18.3L27.1 20.6C26.4 21 25.5 20.5 25.5 19.7V15.2Z" fill="url(#l2vGrad)" />
+              <path d="M33.5 4L34.3 6.2L36.5 7L34.3 7.8L33.5 10L32.7 7.8L30.5 7L32.7 6.2L33.5 4Z" fill="var(--accent)" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-lg font-black tracking-tight leading-none block">Long2Viral</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest accent-text">AI Shorts Engine</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="homeDemoBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold accent-btn flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Try Demo</span>
+          </button>
+          <button id="openSettingsBtn" type="button" class="w-9 h-9 rounded-full app-card flex items-center justify-center hover:opacity-85" title="Studio Settings">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="px-4 pt-2 space-y-4">
+        <!-- Hero Command Banner (Original Flagship Look) -->
+        <div class="app-card rounded-3xl p-4 space-y-3 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold accent-pill">
+              <i data-lucide="cpu" class="w-3 h-3"></i>
+              <span>Zero-Cost Cloud AI • Low Phone Load</span>
+            </span>
+          </div>
+          <h1 class="text-[22px] font-black leading-tight tracking-tight hero-grad-text">Turn Long Content into<br/>Viral Vertical Shorts.</h1>
+
+          <!-- 2 Quick Launch Buttons right inside Hero -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="quickUploadBtn" type="button" class="py-2.5 px-3 rounded-2xl accent-btn font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Upload Media</span>
+            </button>
+            <button id="quickUrlBtn" type="button" class="py-2.5 px-3 rounded-2xl btn-alt-grad font-bold text-xs flex items-center justify-center gap-1.5 hover:opacity-90">
+              <i data-lucide="youtube" class="w-4 h-4 accent-text"></i>
+              <span>Paste YouTube</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2x3 Pro Workflows Bento Grid (Original Naming) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Pro Workflows</p>
+            <span class="text-[10px] accent-text font-bold">Select a studio mode</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-home-action="long" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t1 flex items-center justify-center">
+                <i data-lucide="scissors" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">Long to Shorts</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">Auto-extract viral hooks &amp; moments.</div>
+              </div>
+            </button>
+
+            <button type="button" data-home-action="single" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t2 flex items-center justify-center">
+                <i data-lucide="clapperboard" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">Single Reel</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">Polish 1 video into a pro 9:16 reel.</div>
+              </div>
+            </button>
+
+            <button type="button" data-home-action="link" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t3 flex items-center justify-center">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">YouTube Link</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">0 MB YouTube link AI analysis.</div>
+              </div>
+            </button>
+
+            <button type="button" data-home-action="gaming" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t4 flex items-center justify-center">
+                <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">Gaming Split</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">Facecam top + gameplay bottom.</div>
+              </div>
+            </button>
+
+            <button type="button" data-home-action="memes" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t5 flex items-center justify-center">
+                  <i data-lucide="laugh" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full badge-t5">Hot</span>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">Meme &amp; Reactions</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">Auto video memes &amp; SFX cues.</div>
+              </div>
+            </button>
+
+            <button type="button" data-home-action="live_clips" class="home-card app-card rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="w-10 h-10 rounded-xl glass-icon-tile tile-t6 flex items-center justify-center">
+                <i data-lucide="radio" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold">Live Stream</div>
+                <div class="text-[11px] text-muted mt-0.5 leading-snug">Chat spike &amp; live highlight rules.</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Jump to Your Clips -->
+        <button id="homeOpenVaultBtn" type="button" class="w-full app-card rounded-2xl p-3.5 flex items-center justify-between text-left hover:opacity-90">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl glass-icon-tile flex items-center justify-center">
+              <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Your Clips (<span id="homeVaultCount">3</span> ready)</div>
+              <div class="text-[11px] text-muted">Preview, edit hooks, export cover &amp; .webm</div>
+            </div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 accent-text"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. URL EXTRACTOR SCREEN ==================== -->
+    <section id="screenLink" class="hidden flex-1 flex flex-col pb-6">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+        <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 id="linkScreenTitle" class="text-base font-bold">YouTube Link</h2>
+      </header>
+      <div class="p-4 space-y-4">
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <label for="youtubeUrlInput" class="block text-xs font-medium text-muted">Public YouTube / Stream URL</label>
+          <input id="youtubeUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full app-sub rounded-xl px-3.5 py-3 text-sm" />
+          <button id="lookUpLinkBtn" type="button" class="w-full py-3 rounded-xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Analyze URL</span>
+          </button>
+        </div>
+
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Zero-Download Pipeline</p>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full accent-btn text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+            <div><div class="text-sm font-bold">Paste URL</div><div class="text-xs text-muted">Drop any public YouTube link above.</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full accent-btn text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+            <div><div class="text-sm font-bold">Direct Cloud Scan</div><div class="text-xs text-muted">Gemini reads the video stream directly — 0 MB on phone.</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full accent-btn text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+            <div><div class="text-sm font-bold">Instant Blueprint</div><div class="text-xs text-muted">Timestamps, hooks, captions &amp; tags ready in seconds.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SPLIT-CAM SOURCE CHOICE ==================== -->
+    <section id="screenGamingChoice" class="hidden flex-1 flex flex-col pb-6">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+        <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-base font-bold">Gaming Split</h2>
+      </header>
+      <div class="p-4 space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-xl font-black hero-grad-text">Facecam + Gameplay, Synced.</h3>
+          <p class="text-xs text-muted">Automatically frames your camera on top and action below in 9:16.</p>
+        </div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-muted pt-2">Select Source</p>
+        <button id="gamingPhoneBtn" type="button" class="home-card w-full app-card rounded-2xl p-4 flex items-center gap-3.5 text-left">
+          <div class="w-10 h-10 rounded-xl glass-icon-tile flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <div class="text-sm font-bold">Device Recording / VOD</div>
+            <div class="text-xs text-muted">Pick a saved MP4/WebM gameplay file.</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+        </button>
+        <button id="gamingLinkBtn" type="button" class="home-card w-full app-card rounded-2xl p-4 flex items-center gap-3.5 text-left">
+          <div class="w-10 h-10 rounded-xl glass-icon-tile flex items-center justify-center shrink-0">
+            <i data-lucide="link" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <div class="text-sm font-bold">YouTube / Stream URL</div>
+            <div class="text-xs text-muted">Scan directly via AI without downloading.</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LIVE STREAM RADAR ==================== -->
+    <section id="screenLive" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+        <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 id="liveScreenTitle" class="text-base font-bold">Live Stream</h2>
+      </header>
+      <div class="p-4 space-y-4">
+        <input id="liveStreamUrlInput" type="url" placeholder="Paste live stream URL..." class="w-full app-card rounded-2xl px-4 py-3.5 text-sm" />
+        <p class="text-xs text-muted">Monitors stream moments &amp; chat spikes while keeping phone buffer minimal.</p>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">Virality Threshold: <span id="liveScoreVal" class="accent-text">70</span></div>
+          <input id="liveScoreSlider" type="range" min="40" max="95" value="70" class="w-full h-1.5" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">Session Limit: <span id="liveStopMinVal" class="accent-text">60</span> min</div>
+          <input id="liveStopMinSlider" type="range" min="15" max="180" step="15" value="60" class="w-full h-1.5" />
+        </div>
+
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold">Chat Spike Auto-Trigger</div>
+            <div class="text-xs text-muted">Captures 20s before chat explodes.</div>
+          </div>
+          <input id="liveChatToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold">Split-Cam Layout</div>
+            <div class="text-xs text-muted">Auto-place facecam above gameplay.</div>
+          </div>
+          <input id="liveFacecamToggle" type="checkbox" class="w-5 h-5 rounded" />
+        </label>
+
+        <div class="app-card rounded-2xl p-3.5 space-y-3">
+          <button id="liveMoreBtn" type="button" class="w-full flex items-center justify-between text-left">
+            <div>
+              <div class="text-sm font-bold">Buffer &amp; Quality Limits</div>
+              <div class="text-xs text-muted">Max <span id="liveMaxClipsText">5</span> clips • <span id="liveKeepMinText">10</span> min buffer</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
+          </button>
+          <div id="liveMorePanel" class="hidden space-y-3 pt-2 border-t border-white/10">
+            <div>
+              <div class="text-xs font-bold mb-1">Max Clips: <span id="liveMaxClipsVal">5</span></div>
+              <input id="liveMaxClipsSlider" type="range" min="1" max="20" value="5" class="w-full h-1.5" />
+            </div>
+            <div>
+              <div class="text-xs font-bold mb-1">Rolling Buffer: <span id="liveKeepMinVal">10</span> min</div>
+              <input id="liveKeepMinSlider" type="range" min="5" max="30" step="5" value="10" class="w-full h-1.5" />
+            </div>
+            <div>
+              <div class="text-xs font-bold mb-1.5">Stream Quality</div>
+              <div class="grid grid-cols-3 gap-2" id="liveQualityBtns">
+                <button type="button" data-lq="480p" class="lq-btn py-2 rounded-xl text-xs font-bold app-sub">480p</button>
+                <button type="button" data-lq="720p" class="lq-btn py-2 rounded-xl text-xs font-bold accent-btn">720p</button>
+                <button type="button" data-lq="1080p" class="lq-btn py-2 rounded-xl text-xs font-bold app-sub">1080p</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-[#06080c]/90 backdrop-blur-xl border-t border-white/10">
+        <button id="liveNextBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+          <span>Continue to Blueprint</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. CLIP BLUEPRINT (SETUP) ==================== -->
+    <section id="screenSetup" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+        <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <div>
+          <h2 id="setupScreenTitle" class="text-base font-bold leading-none">Clip Setup</h2>
+          <p id="setupFileMeta" class="text-[11px] text-muted mt-1">Ready for setup</p>
+        </div>
+      </header>
+
+      <div class="p-4 space-y-5">
+        <!-- NEW FLAGSHIP FEATURE: Creator Niche Blueprints -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Video Category</p>
+          <div class="flex gap-2 overflow-x-auto pb-1" id="nichePillsRow">
+            <button type="button" data-niche="Podcast / Talk" class="niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold accent-pill">🎙️ Podcast</button>
+            <button type="button" data-niche="Tech / Tutorial" class="niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">💻 Tech</button>
+            <button type="button" data-niche="Gaming Highlights" class="niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">🎮 Gaming</button>
+            <button type="button" data-niche="Storytelling / History" class="niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">📖 Story</button>
+            <button type="button" data-niche="Comedy / Roasting" class="niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">😂 Comedy</button>
+          </div>
+        </div>
+
+        <!-- AI Analysis Mode: Voice Only vs Full Video + Voice -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">AI Analysis Mode</p>
+          <div class="grid grid-cols-2 gap-2" id="analysisModeBtns">
+            <button type="button" data-amode="voice" class="amode-btn app-card rounded-2xl p-3 text-left accent-border">
+              <div class="text-xs font-extrabold flex items-center gap-1.5"><span>🎙️ Voice Only</span><span class="text-[9px] px-1.5 py-0.5 rounded-full accent-pill">Fast</span></div>
+              <div class="text-[10px] text-muted mt-0.5">Listens to tone, hooks &amp; speech (95% less data)</div>
+            </button>
+            <button type="button" data-amode="video" class="amode-btn app-card rounded-2xl p-3 text-left">
+              <div class="text-xs font-extrabold flex items-center gap-1.5"><span>🎬 Video + Voice</span></div>
+              <div class="text-[10px] text-muted mt-0.5">Watches visuals + audio (best for gaming/action)</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="setupFacecamCard" class="hidden space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Split-Cam Framing</p>
+          <div class="app-card rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-muted">Facecam Top + Action Bottom</span>
+              <span class="accent-text font-bold">Active</span>
+            </div>
+            <label class="block text-[11px] text-muted">Facecam Horizontal Alignment
+              <input id="facecamOffsetSlider" type="range" min="0" max="100" value="55" class="w-full h-1.5 mt-1" />
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Video Range</p>
+          <div class="grid grid-cols-2 gap-2 p-1 app-card rounded-2xl">
+            <button id="partWholeBtn" type="button" class="py-2 rounded-xl text-xs font-bold accent-btn">Full Video</button>
+            <button id="partPickBtn" type="button" class="py-2 rounded-xl text-xs font-bold text-muted">Custom Range</button>
+          </div>
+          <div id="partInputsRow" class="hidden grid grid-cols-2 gap-2">
+            <input id="partStartInput" type="text" placeholder="Start (0:30)" class="app-card rounded-xl px-3 py-2 text-xs" />
+            <input id="partEndInput" type="text" placeholder="End (5:00)" class="app-card rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div id="setupClipCountBlock" class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Number of Clips</p>
+          <div class="app-card rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-sm font-bold">Clips</span>
+            <div class="flex items-center gap-4">
+              <button id="clipCountMinus" type="button" class="w-8 h-8 rounded-full app-sub flex items-center justify-center font-bold">−</button>
+              <span id="clipCountDisplay" class="text-base font-extrabold w-6 text-center">5</span>
+              <button id="clipCountPlus" type="button" class="w-8 h-8 rounded-full app-sub flex items-center justify-center font-bold">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Clip Length</p>
+          <div class="grid grid-cols-4 gap-2" id="lengthPresetBtns">
+            <button type="button" data-len="15-35s" class="len-btn app-card rounded-xl py-2 px-1 text-center accent-border">
+              <div class="text-xs font-bold">Short</div><div class="text-[10px] text-muted">15–35s</div>
+            </button>
+            <button type="button" data-len="20-60s" class="len-btn app-card rounded-xl py-2 px-1 text-center">
+              <div class="text-xs font-bold">Medium</div><div class="text-[10px] text-muted">20–60s</div>
+            </button>
+            <button type="button" data-len="45-90s" class="len-btn app-card rounded-xl py-2 px-1 text-center">
+              <div class="text-xs font-bold">Long</div><div class="text-[10px] text-muted">45–90s</div>
+            </button>
+            <button type="button" data-len="custom" class="len-btn app-card rounded-xl py-2 px-1 text-center">
+              <div class="text-xs font-bold">Custom</div><div class="text-[10px] text-muted">Set sec</div>
+            </button>
+          </div>
+          <div id="customLenRow" class="hidden grid grid-cols-2 gap-2">
+            <input id="customMinLen" type="number" value="15" min="5" class="app-card rounded-xl px-3 py-2 text-xs" placeholder="Min (s)" />
+            <input id="customMaxLen" type="number" value="40" min="10" class="app-card rounded-xl px-3 py-2 text-xs" placeholder="Max (s)" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Output Quality</p>
+          <div class="grid grid-cols-4 gap-2" id="setupResBtns">
+            <button type="button" data-res="auto" class="sres-btn py-2 rounded-xl text-xs font-bold app-card">Auto</button>
+            <button type="button" data-res="1080" class="sres-btn py-2 rounded-xl text-xs font-bold accent-btn">1080p</button>
+            <button type="button" data-res="720" class="sres-btn py-2 rounded-xl text-xs font-bold app-card">720p</button>
+            <button type="button" data-res="480" class="sres-btn py-2 rounded-xl text-xs font-bold app-card">480p</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">AI Instructions (Optional)</p>
+          <div class="app-card rounded-2xl p-3 space-y-2">
+            <textarea id="aiPromptInput" rows="2" class="w-full bg-transparent text-sm resize-none" placeholder="Skip intros & sponsors, pick high-energy hooks">Skip intros &amp; sponsors, pick high-energy hooks</textarea>
+            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+              <button id="attachInstrBtn" type="button" class="accent-text font-semibold flex items-center gap-1.5">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+                <span>Attach Brief (.txt/.md)</span>
+              </button>
+              <button id="clearInstrBtn" type="button" class="text-muted hover:text-white">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card rounded-2xl p-3.5 space-y-3">
+          <button id="setupMoreBtn" type="button" class="w-full flex items-center justify-between text-left">
+            <div>
+              <div class="text-sm font-bold">Custom Script / Subtitles</div>
+              <div class="text-xs text-muted">Target viewer + custom .SRT/.TXT transcript</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
+          </button>
+          <div id="setupMorePanel" class="hidden space-y-3 pt-2 border-t border-white/10">
+            <div>
+              <label for="audienceInput" class="block text-xs font-bold mb-1">Target Audience</label>
+              <input id="audienceInput" type="text" placeholder="e.g. creators, students, gamers" class="w-full app-sub rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div class="space-y-2">
+              <label for="transcriptPasteInput" class="block text-xs font-bold">Paste or Upload Transcript (Skips Listening)</label>
+              <textarea id="transcriptPasteInput" rows="2" placeholder="Paste .srt, .vtt, or plain text..." class="w-full app-sub rounded-xl px-3 py-2 text-xs resize-none"></textarea>
+              <button id="chooseTranscriptBtn" type="button" class="px-3 py-1.5 rounded-xl app-sub text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5 accent-text"></i>
+                <span id="transcriptFileName">Upload .srt / .txt...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-[#06080c]/90 backdrop-blur-xl border-t border-white/10">
+        <button id="nextToLookBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+          <span>Next: Style &amp; Captions</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 6. VISUAL DESIGNER (LOOK) ==================== -->
+    <section id="screenLook" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <button type="button" data-back="screenSetup" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <h2 class="text-base font-bold">Style &amp; Captions</h2>
+        </div>
+        <!-- NEW FLAGSHIP FEATURE: Reels/Shorts Safe Zone Toggle -->
+        <button id="safeZoneToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold app-card flex items-center gap-1">
+          <i data-lucide="scan" class="w-3.5 h-3.5 accent-text"></i>
+          <span>Safe Zone</span>
+        </button>
+      </header>
+
+      <div class="p-4 space-y-4">
+        <div class="flex justify-center">
+          <div class="relative w-44 aspect-[9/16] bg-black rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+            <canvas id="lookCanvas" width="540" height="960" class="w-full h-full object-cover block"></canvas>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">One-Tap Creator Kits</p>
+          <div class="flex gap-2 overflow-x-auto pb-1" id="brandKitsRow">
+            <button type="button" data-kit="hormozi" class="kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold accent-pill">Hormozi Viral</button>
+            <button type="button" data-kit="podcast" class="kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">Podcast Dark</button>
+            <button type="button" data-kit="gaming" class="kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">Gaming Neon</button>
+            <button type="button" data-kit="story" class="kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card">Story Gold</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Captions -->
+        <div class="space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Dynamic Captions</p>
+          <div class="app-card rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold">Word-Timed Captions</div>
+              <div class="text-xs text-muted">Synced word-by-word to speaker voice.</div>
+            </div>
+            <input id="captionsMasterToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+          </div>
+
+          <label class="app-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-bold">3s Animated Hook Banner</div>
+              <div class="text-xs text-muted">Floating 3D hook title card for first 3 seconds.</div>
+            </div>
+            <input id="hookBannerToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+          </label>
+
+          <button id="openCaptionStylesBtn" type="button" class="w-full app-card rounded-2xl p-3.5 flex items-center justify-between text-left hover:opacity-90">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl accent-btn flex items-center justify-center font-extrabold text-sm">Aa</div>
+              <div>
+                <div id="activeStyleName" class="text-sm font-bold">Hormozi Punch</div>
+                <div id="activeStyleDesc" class="text-xs text-muted">Harder hit: word lands oversized</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold accent-text">Browse Styles</span>
+          </button>
+
+          <div class="app-card rounded-2xl p-3.5 space-y-3">
+            <button id="toggleCustomizeLookBtn" type="button" class="w-full flex items-center justify-between text-left">
+              <div>
+                <div class="text-sm font-bold">Typography, Colors &amp; Placement</div>
+                <div class="text-xs text-muted">Highlight, text color, size, position &amp; font</div>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
+            </button>
+            <div id="customizeLookPanel" class="space-y-3 pt-2 border-t border-white/10">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">Highlight</p>
+                <div class="flex items-center gap-2.5" id="highlightSwatches">
+                  <button type="button" data-color="#a3e635" class="hl-swatch w-7 h-7 rounded-full bg-gradient-to-br from-lime-300 to-emerald-500 ring-2 ring-white"></button>
+                  <button type="button" data-color="#facc15" class="hl-swatch w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500"></button>
+                  <button type="button" data-color="#ef4444" class="hl-swatch w-7 h-7 rounded-full bg-gradient-to-br from-rose-400 to-red-600"></button>
+                  <button type="button" data-color="#22d3ee" class="hl-swatch w-7 h-7 rounded-full bg-gradient-to-br from-cyan-300 to-blue-500"></button>
+                  <button type="button" data-color="#f472b6" class="hl-swatch w-7 h-7 rounded-full bg-gradient-to-br from-pink-400 to-purple-600"></button>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">Text</p>
+                <div class="flex items-center gap-2.5" id="textSwatches">
+                  <button type="button" data-tcolor="#ffffff" class="txt-swatch w-7 h-7 rounded-full bg-white accent-ring"></button>
+                  <button type="button" data-tcolor="#0f172a" class="txt-swatch w-7 h-7 rounded-full bg-slate-900 border border-white/20"></button>
+                  <button type="button" data-tcolor="#fef3c7" class="txt-swatch w-7 h-7 rounded-full bg-amber-100"></button>
+                  <button type="button" data-tcolor="#cbd5e1" class="txt-swatch w-7 h-7 rounded-full bg-slate-300"></button>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1"><span>SIZE</span><span id="lookSizeVal">34px</span></div>
+                <input id="lookSizeSlider" type="range" min="22" max="48" value="34" class="w-full h-1.5" />
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">Position</p>
+                <div class="grid grid-cols-3 gap-2" id="captionPosBtns">
+                  <button type="button" data-pos="0.24" class="pos-btn py-1.5 rounded-xl text-xs font-bold app-sub">Top</button>
+                  <button type="button" data-pos="0.50" class="pos-btn py-1.5 rounded-xl text-xs font-bold app-sub">Middle</button>
+                  <button type="button" data-pos="0.74" class="pos-btn py-1.5 rounded-xl text-xs font-bold accent-btn">Bottom</button>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">Font</p>
+                <div class="flex gap-2 overflow-x-auto" id="fontBtns">
+                  <button type="button" data-font="Inter, sans-serif" class="font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold accent-btn">Modern</button>
+                  <button type="button" data-font="Impact, sans-serif" class="font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold app-sub">Impact</button>
+                  <button type="button" data-font="Georgia, serif" class="font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold app-sub">Georgia</button>
+                  <button type="button" data-font="monospace" class="font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold app-sub">Tech Mono</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meme & Reaction Engine -->
+        <div class="space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Meme, Branding &amp; SFX Engine</p>
+
+          <label class="app-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-bold">Top Retention Progress Bar</div>
+              <div class="text-xs text-muted">Gradient progress line along the top edge.</div>
+            </div>
+            <input id="progressLineToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+          </label>
+
+          <label class="app-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-bold">Auto Meme &amp; SFX Cues</div>
+              <div class="text-xs text-muted">Punchline video memes + synthesized audio SFX.</div>
+            </div>
+            <input id="memeSfxToggle" type="checkbox" class="w-5 h-5 rounded" />
+          </label>
+
+          <label class="app-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-bold">Auto B-Roll Visual Cards</div>
+              <div class="text-xs text-muted">AI inserts topic highlight cards at key keywords.</div>
+            </div>
+            <input id="autoBrollToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+          </label>
+
+          <div class="app-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold">Video &amp; Image Memes (<span id="memeCountVal">0</span>)</div>
+                <div class="text-xs text-muted">Upload MP4/WebM memes — AI auto-inserts at punchlines.</div>
+              </div>
+              <button id="uploadMemesBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold accent-btn flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2" id="memeModeBtns">
+              <button type="button" data-mmode="cutin" class="mmode-btn py-1.5 rounded-xl text-[11px] font-bold accent-btn">Full Cut-in Meme</button>
+              <button type="button" data-mmode="pip" class="mmode-btn py-1.5 rounded-xl text-[11px] font-bold app-sub">Top Overlay (PiP)</button>
+            </div>
+
+            <div id="memeLibraryGrid" class="flex gap-2 overflow-x-auto pb-1">
+              <div class="text-[11px] text-muted py-1">Built-in 6 SFX/Reaction presets active! Upload MP4/WebM to add custom video memes.</div>
+            </div>
+
+            <!-- Tick Boxes for Memes, Stickers, Emojis -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
+              <label class="flex items-center gap-1.5 app-sub rounded-xl px-2.5 py-2 cursor-pointer text-[11px] font-bold">
+                <input id="tickVideoMemes" type="checkbox" checked class="w-3.5 h-3.5 rounded" />
+                <span>Memes</span>
+              </label>
+              <label class="flex items-center gap-1.5 app-sub rounded-xl px-2.5 py-2 cursor-pointer text-[11px] font-bold">
+                <input id="tickStickers" type="checkbox" checked class="w-3.5 h-3.5 rounded" />
+                <span>Stickers</span>
+              </label>
+              <label class="flex items-center gap-1.5 app-sub rounded-xl px-2.5 py-2 cursor-pointer text-[11px] font-bold">
+                <input id="tickEmojis" type="checkbox" checked class="w-3.5 h-3.5 rounded" />
+                <span>Emojis</span>
+              </label>
+            </div>
+
+            <div class="pt-1">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">Tap to Tick / Untick Reactions</div>
+              <div class="flex gap-1.5 overflow-x-auto pb-1" id="builtinPackRow">
+                <button type="button" data-btag="shock" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ 🤯 Boom</button>
+                <button type="button" data-btag="laugh" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ 😂 Pop</button>
+                <button type="button" data-btag="fire" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ 🔥 Whoosh</button>
+                <button type="button" data-btag="fail" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ 💀 Thud</button>
+                <button type="button" data-btag="genius" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ ⚡ Ding</button>
+                <button type="button" data-btag="wait" class="bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill">✓ 👀 Chime</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-card rounded-2xl p-3.5 space-y-2">
+            <div class="text-sm font-bold">Brand Watermark &amp; PNG Logo</div>
+            <input id="watermarkInput" type="text" value="@Long2Viral" placeholder="Channel handle, Urdu or Emoji..." class="w-full app-sub rounded-xl px-3 py-2 text-xs" />
+            <button id="addLogoBtn" type="button" class="w-full py-2.5 rounded-xl app-sub text-xs font-bold flex items-center justify-center gap-2">
+              <i data-lucide="image-plus" class="w-4 h-4 accent-text"></i>
+              <span id="logoBtnText">Upload Transparent PNG Logo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Audio Mix -->
+        <div class="space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Audio Mix &amp; Pacing</p>
+          <div class="app-card rounded-2xl p-3.5 space-y-2.5">
+            <button id="addMusicBtn" type="button" class="w-full py-2.5 rounded-xl app-sub text-xs font-bold flex items-center justify-center gap-2">
+              <i data-lucide="music" class="w-4 h-4 accent-text"></i>
+              <span id="musicBtnText">Add Background Music (.mp3 / .wav)</span>
+            </button>
+            <div id="musicVolRow" class="hidden">
+              <div class="flex justify-between text-[11px] text-muted mb-1"><span>Auto-Ducking Volume</span><span id="musicVolVal">25%</span></div>
+              <input id="musicVolSlider" type="range" min="0" max="100" value="25" class="w-full h-1.5" />
+            </div>
+            <label class="flex items-center justify-between pt-2 border-t border-white/10 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold">Tight Pacing (Skip Dead Silence)</div>
+                <div class="text-[11px] text-muted">AI avoids long pauses &amp; filler gaps.</div>
+              </div>
+              <input id="cutPausesToggle" type="checkbox" checked class="w-4 h-4 rounded" />
+            </label>
+            <label class="flex items-center justify-between pt-2 border-t border-white/10 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold">AI Studio Voice Enhancer</div>
+                <div class="text-[11px] text-muted">Cuts fan noise &amp; boosts vocal clarity live.</div>
+              </div>
+              <input id="studioVoiceToggle" type="checkbox" class="w-4 h-4 rounded" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-[#06080c]/90 backdrop-blur-xl border-t border-white/10">
+        <button id="findBestMomentsBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Generate Viral Clips</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 7. AI NEURAL CUT (PROCESSING) ==================== -->
+    <section id="screenProcessing" class="hidden flex-1 flex flex-col justify-between p-4 pb-8">
+      <div class="flex items-center gap-3">
+        <button id="stopProcessingTopBtn" type="button" class="w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-base font-bold">Creating Clips</h2>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-6 my-auto">
+        <div class="relative w-36 h-36 flex items-center justify-center">
+          <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent)" />
+                <stop offset="100%" stop-color="var(--accent-2)" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none" />
+            <circle id="procRing" cx="60" cy="60" r="52" stroke="url(#ringGrad)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="260" class="transition-all duration-300" />
+          </svg>
+          <span id="procPctText" class="absolute text-2xl font-black">20%</span>
+        </div>
+
+        <div>
+          <h3 id="procMainTitle" class="text-lg font-extrabold">Analyzing audio &amp; visuals</h3>
+          <p class="text-xs text-muted mt-1">Long2Viral Cloud AI • Low Phone Load</p>
+        </div>
+
+        <div class="w-full app-card rounded-2xl p-4 space-y-3 text-left text-xs">
+          <div id="procStep1" class="flex items-center gap-2.5 font-bold"><i data-lucide="circle-dot" class="w-4 h-4 accent-text"></i><span>Analyzing audio &amp; visuals</span></div>
+          <div id="procStep2" class="flex items-center gap-2.5 text-muted"><i data-lucide="circle" class="w-4 h-4"></i><span>Scoring viral hooks &amp; memes</span></div>
+          <div id="procStep3" class="flex items-center gap-2.5 text-muted"><i data-lucide="circle" class="w-4 h-4"></i><span>Preparing Your Clips</span></div>
+        </div>
+      </div>
+
+      <button id="stopProcessingBtn" type="button" class="w-full py-3.5 rounded-2xl app-card font-bold text-sm flex items-center justify-center gap-2">
+        <i data-lucide="square" class="w-4 h-4"></i>
+        <span>Cancel</span>
+      </button>
+    </section>
+
+    <!-- ==================== 8. CLIP VAULT (CLIPS LIST) ==================== -->
+    <section id="screenClips" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <h2 class="text-base font-bold">Your Clips</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="clipsTotalBadge" class="text-xs font-bold accent-text">0 clips</span>
+          <button id="batchExportBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold accent-btn flex items-center gap-1">
+            <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+            <span>Export All</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="p-4 space-y-3">
+        <div>
+          <h3 class="text-xl font-black"><span id="clipsMadeCount">0</span> Viral Clips Ready</h3>
+          <p class="text-xs text-muted">Tap any clip to preview, swap hooks, or export.</p>
+        </div>
+        <div id="clipsListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. SINGLE CLIP STUDIO ==================== -->
+    <section id="screenSingleClip" class="hidden flex-1 flex flex-col pb-8">
+      <header class="px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+        <button type="button" data-back="screenClips" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-base font-bold">Clip Studio</h2>
+        <button id="deleteClipBtn" type="button" class="w-8 h-8 rounded-full app-card flex items-center justify-center text-red-400" title="Delete Clip">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </header>
+
+      <div class="p-4 space-y-4">
+        <div class="flex flex-col items-center space-y-2">
+          <div class="relative w-52 aspect-[9/16] bg-black rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+            <canvas id="clipCanvas" width="540" height="960" class="w-full h-full object-cover block"></canvas>
+            <button id="clipPlayPauseBtn" type="button" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center">
+              <i id="clipPlayIcon" data-lucide="play" class="w-4 h-4"></i>
+            </button>
+            <div id="exportingBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-red-500 to-rose-600 text-white text-[10px] font-bold">Exporting...</div>
+          </div>
+          <div class="w-52 flex items-center gap-2 text-[11px] text-muted font-mono">
+            <span id="clipCurTime">0:00</span>
+            <input id="clipScrubber" type="range" min="0" max="100" value="0" class="flex-1 h-1.5" />
+            <span id="clipEndTime">0:12</span>
+          </div>
+          <p id="clipMetaLine" class="text-xs text-muted font-mono">9:16 • 0:12 • 1080p</p>
+        </div>
+
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Publishing Kit</span>
+            <span id="singleClipScore" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-pill">Score 91</span>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <div><div class="text-[11px] text-muted">Title</div><div id="singleTitle" class="text-sm font-bold"></div></div>
+            <button type="button" data-copy="title" class="copy-field-btn p-1.5 rounded-lg app-sub"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <div><div class="text-[11px] text-muted">Caption</div><div id="singleCaption" class="text-xs"></div></div>
+            <button type="button" data-copy="caption" class="copy-field-btn p-1.5 rounded-lg app-sub"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <div><div class="text-[11px] text-muted">Hashtags</div><div id="singleHashtags" class="text-xs accent-text font-semibold"></div></div>
+            <button type="button" data-copy="hashtags" class="copy-field-btn p-1.5 rounded-lg app-sub"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <p id="singleReason" class="text-[11px] text-muted italic"></p>
+        </div>
+
+        <div class="app-card rounded-2xl p-4 space-y-2.5 accent-left-border">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="stethoscope" class="w-4 h-4 accent-text"></i><span>AI Hook Doctor</span></span>
+            <span id="hookStrengthBadge" class="text-[11px] font-bold accent-text">3s Hook: Strong</span>
+          </div>
+          <p class="text-[11px] text-muted">Swap in a stronger opening hook:</p>
+          <div id="altHooksList" class="space-y-1.5 text-xs"></div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-muted">AI Voice &amp; Caption Dubbing:</span>
+            <button id="dubClipBtn" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-bold accent-btn flex items-center gap-1.5">
+              <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+              <span>Dub Hinglish ↔ EN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="saveGalleryBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export 9:16 Video (.webm)</span>
+          </button>
+          <button id="shareCopyAllBtn" type="button" class="w-full py-3 rounded-2xl app-card font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Copy Post Pack</span>
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="downloadSrtBtn" type="button" class="py-2.5 rounded-2xl app-card font-semibold text-[11px] flex items-center justify-center gap-1">
+              <i data-lucide="captions" class="w-3.5 h-3.5 accent-text"></i>
+              <span>.SRT</span>
+            </button>
+            <button id="downloadCoverBtn" type="button" class="py-2.5 rounded-2xl app-card font-semibold text-[11px] flex items-center justify-center gap-1">
+              <i data-lucide="image" class="w-3.5 h-3.5 accent-text"></i>
+              <span>Cover .PNG</span>
+            </button>
+            <button id="openEditClipBtn" type="button" class="py-2.5 rounded-2xl app-card font-semibold text-[11px] flex items-center justify-center gap-1">
+              <i data-lucide="sliders" class="w-3.5 h-3.5 accent-text"></i>
+              <span>Reframe</span>
+            </button>
+          </div>
+          <button id="quickChangeStyleBtn" type="button" class="w-full py-2.5 rounded-2xl text-xs font-semibold text-muted hover:text-white flex items-center justify-center gap-1.5">
+            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+            <span>Switch Caption Style</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. PRECISION TRIM & REFRAME ==================== -->
+    <section id="screenEditClip" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+        <button type="button" data-back="screenSingleClip" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-base font-bold">Trim &amp; Layout</h2>
+      </header>
+      <div class="p-4 space-y-4">
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Framing Mode</p>
+          <div class="grid grid-cols-3 gap-2" id="editLayoutBtns">
+            <button type="button" data-layout="crop" class="elayout-btn py-2.5 rounded-xl text-xs font-bold accent-btn">Full 9:16</button>
+            <button type="button" data-layout="fit" class="elayout-btn py-2.5 rounded-xl text-xs font-bold app-card">Fit + Blur</button>
+            <button type="button" data-layout="split" class="elayout-btn py-2.5 rounded-xl text-xs font-bold app-card">Split Cam</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Trim Range (Seconds)</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[11px] text-muted">Start (s)</label><input id="editTrimStart" type="number" step="0.5" min="0" class="w-full app-card rounded-xl px-3 py-2 text-xs mt-1" /></div>
+            <div><label class="text-[11px] text-muted">End (s)</label><input id="editTrimEnd" type="number" step="0.5" min="1" class="w-full app-card rounded-xl px-3 py-2 text-xs mt-1" /></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Export Resolution</p>
+          <div class="grid grid-cols-4 gap-2" id="editResBtns">
+            <button type="button" data-eres="auto" class="eres-btn py-2 rounded-xl text-xs font-bold app-card">Auto</button>
+            <button type="button" data-eres="1080" class="eres-btn py-2 rounded-xl text-xs font-bold accent-btn">1080p</button>
+            <button type="button" data-eres="720" class="eres-btn py-2 rounded-xl text-xs font-bold app-card">720p</button>
+            <button type="button" data-eres="480" class="eres-btn py-2 rounded-xl text-xs font-bold app-card">480p</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-[#06080c]/90 backdrop-blur-xl border-t border-white/10">
+        <button id="saveRemakeBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm accent-btn flex items-center justify-center gap-2">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>Apply &amp; Update Clip</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 11. STUDIO SETTINGS ==================== -->
+    <section id="screenSettings" class="hidden flex-1 flex flex-col pb-24">
+      <header class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10 sticky top-0 z-20 bg-[#06080c]/85 backdrop-blur-xl">
+        <button type="button" data-back="screenHome" class="nav-back w-8 h-8 rounded-full app-card flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <h2 class="text-base font-bold">Studio Settings</h2>
+      </header>
+
+      <div class="p-4 space-y-5">
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Appearance &amp; Dynamic Gradient Theme</p>
+          <div class="app-card rounded-2xl p-4 space-y-4">
+            <div class="grid grid-cols-3 gap-2" id="themeModeBtns">
+              <button type="button" data-theme="system" class="tmode-btn py-2 rounded-xl text-xs font-bold app-sub">System</button>
+              <button type="button" data-theme="dark" class="tmode-btn py-2 rounded-xl text-xs font-bold accent-btn">Dark</button>
+              <button type="button" data-theme="light" class="tmode-btn py-2 rounded-xl text-xs font-bold app-sub">Light</button>
+            </div>
+            <div class="grid grid-cols-6 gap-2 pt-1" id="accentColorSwatches">
+              <button type="button" data-acc="#fb923c" data-acc2="#f59e0b" data-glow="rgba(251,146,60,0.24)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 block"></span>
+                <span class="text-[10px] text-muted">Coral</span>
+              </button>
+              <button type="button" data-acc="#c084fc" data-acc2="#6366f1" data-glow="rgba(192,132,252,0.24)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-400 to-indigo-500 block"></span>
+                <span class="text-[10px] text-muted">Violet</span>
+              </button>
+              <button type="button" data-acc="#2dd4bf" data-acc2="#06b6d4" data-glow="rgba(45,212,191,0.24)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 block"></span>
+                <span class="text-[10px] text-muted">Teal</span>
+              </button>
+              <button type="button" data-acc="#f472b6" data-acc2="#e11d48" data-glow="rgba(244,114,182,0.24)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-rose-600 block"></span>
+                <span class="text-[10px] text-muted">Pink</span>
+              </button>
+              <button type="button" data-acc="#38bdf8" data-acc2="#3b82f6" data-glow="rgba(56,189,248,0.24)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 block"></span>
+                <span class="text-[10px] text-muted">Sky</span>
+              </button>
+              <button type="button" data-acc="#a3e635" data-acc2="#10b981" data-glow="rgba(163,230,53,0.22)" class="acc-swatch flex flex-col items-center gap-1">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-lime-400 to-emerald-500 ring-2 ring-white block"></span>
+                <span class="text-[10px] font-bold">Lime</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">AI Engine (100% Free Tier)</p>
+          <button id="settingsKeyBtn" type="button" class="w-full app-card rounded-2xl p-4 flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl accent-btn flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+              <div>
+                <div id="settingsKeyTitle" class="text-sm font-bold">Add Free Gemini API Key</div>
+                <div class="text-xs text-muted">Zero server cost, works on phone &amp; web.</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Language &amp; Processing Mode</p>
+          <div class="app-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">Caption Language</span>
+              <select id="languageSelect" class="app-sub rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <option value="Auto-detect" selected>Auto-detect</option>
+                <option value="Hinglish (Roman Hindi/Urdu)">Hinglish</option>
+                <option value="Urdu/Hindi">Urdu / Hindi</option>
+                <option value="English">English</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10" id="speechEngineBtns">
+              <button type="button" data-eng="gemini" class="seng-btn p-2.5 rounded-xl text-left accent-pill">
+                <div class="text-xs font-bold">Gemini Free Cloud</div>
+                <div class="text-[10px] opacity-80">0 MB RAM • Fast</div>
+              </button>
+              <button type="button" data-eng="transcript" class="seng-btn p-2.5 rounded-xl text-left app-sub">
+                <div class="text-xs font-bold">Own .SRT / Text</div>
+                <div class="text-[10px] text-muted">Instant • Zero upload</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Auto Subject Tracking</p>
+          <label class="app-card rounded-2xl p-4 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-bold">Follow Active Speaker</div>
+              <div class="text-xs text-muted">Dynamic 9:16 crop &amp; split-cam alignment.</div>
+            </div>
+            <input id="settingsFaceFinderToggle" type="checkbox" checked class="w-5 h-5 rounded" />
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Export Quality &amp; Storage</p>
+          <div class="app-card rounded-2xl p-4 space-y-3.5">
+            <div>
+              <div class="text-xs font-bold mb-2">Default Resolution</div>
+              <div class="grid grid-cols-4 gap-2" id="settingsQualityBtns">
+                <button type="button" data-sq="auto" class="sq-btn py-1.5 rounded-xl text-xs font-bold app-sub">Auto</button>
+                <button type="button" data-sq="480" class="sq-btn py-1.5 rounded-xl text-xs font-bold app-sub">480p</button>
+                <button type="button" data-sq="720" class="sq-btn py-1.5 rounded-xl text-xs font-bold app-sub">720p</button>
+                <button type="button" data-sq="1080" class="sq-btn py-1.5 rounded-xl text-xs font-bold accent-btn">1080p</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+              <span class="text-muted">Clips in Vault</span>
+              <span id="settingsClipsCount" class="font-bold">3 clips</span>
+            </div>
+            <button id="resetAppBtn" type="button" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold">
+              Clear Cache &amp; Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">Install as App (PWA)</p>
+          <div class="app-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold">Add to Home Screen</div>
+              <div class="text-xs text-muted">Run Long2Viral like a native Android/Desktop app.</div>
+            </div>
+            <button id="installPwaBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold accent-btn">Install App</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-muted">About</p>
+          <div class="app-card rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#161c26] to-[#080a0f] border border-white/15 flex items-center justify-center">
+                <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="4" y="15" width="12" height="10" rx="2.5" fill="var(--accent)" opacity="0.45" />
+                  <path d="M13 28L20 12" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" />
+                  <rect x="21" y="7" width="13" height="24" rx="3.5" stroke="var(--accent)" stroke-width="2.4" />
+                  <path d="M25.5 15.2C25.5 14.4 26.4 13.9 27.1 14.3L30.8 16.6C31.4 17 31.4 17.9 30.8 18.3L27.1 20.6C26.4 21 25.5 20.5 25.5 19.7V15.2Z" fill="var(--accent)" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Long2Viral v2.5 Flagship</div>
+                <div class="text-xs text-muted">Original AI Shorts Studio • 100% Free</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold accent-text">Pro</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3-TAB BOTTOM NAVIGATION (ORIGINAL) ==================== -->
+    <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#06080c]/90 backdrop-blur-xl border-t border-white/10 grid grid-cols-3 py-2 z-20">
+      <button id="navMakeBtn" type="button" class="flex flex-col items-center gap-0.5 accent-text">
+        <i data-lucide="wand-2" class="w-5 h-5" style="stroke: var(--accent)"></i>
+        <span class="text-[11px] font-bold">Create</span>
+      </button>
+      <button id="navClipsBtn" type="button" class="flex flex-col items-center gap-0.5 text-muted hover:text-white">
+        <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Clips (<span id="bottomClipsCount">0</span>)</span>
+      </button>
+      <button id="navSettingsBtn" type="button" class="flex flex-col items-center gap-0.5 text-muted hover:text-white">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Settings</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== CAPTION STYLE MODAL ==================== -->
+  <div id="captionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="modal-pop app-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[82vh] flex flex-col space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Caption Styles</h3>
+          <p class="text-[11px] text-muted">Select an animated typography preset</p>
+        </div>
+        <button id="closeCaptionModalBtn" type="button" class="w-8 h-8 rounded-full app-sub flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex gap-2 overflow-x-auto pb-1" id="captionCatPills">
+        <button type="button" data-cat="punch" class="ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold accent-btn">Punch &amp; Pop</button>
+        <button type="button" data-cat="karaoke" class="ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold app-sub">Karaoke Box</button>
+        <button type="button" data-cat="clean" class="ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold app-sub">Minimal</button>
+        <button type="button" data-cat="glitch" class="ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold app-sub">Tech &amp; Neon</button>
+      </div>
+      <div id="captionStylesGrid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== API KEY MODAL ==================== -->
+  <div id="keyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop app-card rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Free Gemini API Key</h3>
+        <button id="closeKeyModalBtn" type="button" class="text-muted hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="app-sub rounded-xl p-3 space-y-2 text-xs">
+        <div class="font-bold accent-text">1-Minute Free Key Guide (No Card Needed):</div>
+        <div class="flex items-center gap-2 text-muted"><span class="w-4 h-4 rounded-full accent-btn text-[10px] font-bold flex items-center justify-center shrink-0">1</span><span>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="accent-text underline font-bold">Google AI Studio</a> &amp; sign in with Google</span></div>
+        <div class="flex items-center gap-2 text-muted"><span class="w-4 h-4 rounded-full accent-btn text-[10px] font-bold flex items-center justify-center shrink-0">2</span><span>Tap <strong class="text-white">Create API Key</strong> &amp; copy the key</span></div>
+        <div class="flex items-center gap-2 text-muted"><span class="w-4 h-4 rounded-full accent-btn text-[10px] font-bold flex items-center justify-center shrink-0">3</span><span>Paste below (saved safely on your device only)</span></div>
+      </div>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full app-sub rounded-xl px-3.5 py-2.5 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button id="removeKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-red-400">Remove</button>
+        <button id="saveKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold accent-btn">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full app-card text-xs font-bold shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 accent-text"></i>
+    <span id="toastMsg">Done!</span>
+  </div>
+
+  <script>
+    const safeStorage = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+
+    const CAPTION_STYLES = [
+      { id: 'hormozi_punch', cat: 'punch', name: 'Hormozi Punch', desc: 'Harder hit: word lands oversized', mode: 'hormozi', font: 'Inter, sans-serif' },
+      { id: 'hormozi_yellow', cat: 'punch', name: 'Hormozi Yellow', desc: 'Classic viral word pop', mode: 'hormozi', font: 'Impact, sans-serif' },
+      { id: 'red_alert', cat: 'punch', name: 'Red Alert', desc: 'Bold zoom in flash', mode: 'hormozi', font: 'Impact, sans-serif' },
+      { id: 'meme_classic', cat: 'punch', name: 'Meme Classic', desc: 'Punchy top/bottom meme look', mode: 'bold', font: 'Impact, sans-serif' },
+      { id: 'karaoke_fill', cat: 'karaoke', name: 'Karaoke Fill', desc: 'Highlighted word box', mode: 'karaoke', font: 'Inter, sans-serif' },
+      { id: 'karaoke_gold', cat: 'karaoke', name: 'Karaoke Gold', desc: 'Warm gold box highlight', mode: 'karaoke', font: 'Georgia, serif' },
+      { id: 'clean_white', cat: 'clean', name: 'Clean White', desc: 'Minimal readable subtitles', mode: 'bold', font: 'Inter, sans-serif' },
+      { id: 'story_serif', cat: 'clean', name: 'Storytelling Serif', desc: 'Cinematic narrative captions', mode: 'bold', font: 'Georgia, serif' },
+      { id: 'glitch_tech', cat: 'glitch', name: 'Tech Mono', desc: 'Crisp developer monospace', mode: 'hormozi', font: 'monospace' },
+      { id: 'neon_night', cat: 'glitch', name: 'Neon Night', desc: 'Glowing accent pop', mode: 'karaoke', font: 'monospace' }
+    ];
+
+    const DEMO_CLIPS = [
+      {
+        title: "One Mistake Everyone Makes With Short Clips",
+        score: 91,
+        startSec: 0,
+        endSec: 12,
+        meme: "🤯",
+        memeCues: [{ timeSec: 3.2, tag: "shock", durationSec: 2.8 }, { timeSec: 9.5, tag: "genius", durationSec: 2.5 }],
+        brollCues: [{ timeSec: 6.5, icon: "⚡", label: "GPU 10X FASTER", durationSec: 2.8 }],
+        reason: "Opens with a contrarian hook and high curiosity in first 2s.",
+        altHooks: ["Stop rendering reels on your phone CPU!", "Why your 3-minute video takes 17 minutes to clip"],
+        caption: "Most creators waste hours rendering on their phone CPU. Here is how to make it 10x faster for free.",
+        hashtags: "#shorts #reels #contentcreator #aitools #viral",
+        segments: [
+          { start: 0.2, end: 3.2, text: "ONE MISTAKE EVERYONE MAKES" },
+          { start: 3.2, end: 6.5, text: "RENDERING EVERYTHING ON PHONE CPU" },
+          { start: 6.5, end: 9.5, text: "USE FREE AI + GPU INSTEAD" },
+          { start: 9.5, end: 12.0, text: "10X FASTER ZERO COST" }
+        ]
+      },
+      {
+        title: "Why Your Phone Heats Up While Clipping",
+        score: 86,
+        startSec: 12,
+        endSec: 25,
+        meme: "🔥",
+        memeCues: [{ timeSec: 15.8, tag: "fire", durationSec: 3.0 }],
+        brollCues: [{ timeSec: 20.0, icon: "☁️", label: "ZERO PHONE HEAT", durationSec: 3.2 }],
+        reason: "Relatable pain point + clear actionable takeaway.",
+        altHooks: ["Your battery dies because of this 1 setting", "Never run 500MB Whisper models on mobile"],
+        caption: "Running heavy speech models locally drains battery. Offload the brain to free cloud AI.",
+        hashtags: "#videoediting #android #ai #productivity",
+        segments: [
+          { start: 12.2, end: 15.8, text: "YOUR PHONE HEATS UP FAST" },
+          { start: 15.8, end: 20.0, text: "BECAUSE WHISPER RUNS ON CPU" },
+          { start: 20.0, end: 25.0, text: "SEND AUDIO ONLY TO GEMINI FREE" }
+        ]
+      },
+      {
+        title: "Automatic Hinglish Captions in 5 Seconds",
+        score: 82,
+        startSec: 25,
+        endSec: 38,
+        meme: "⚡",
+        memeCues: [{ timeSec: 29.5, tag: "laugh", durationSec: 3.0 }],
+        brollCues: [{ timeSec: 25.5, icon: "🇮🇳", label: "HINGLISH + URDU", durationSec: 3.0 }],
+        reason: "Demonstrates speed & regional language support.",
+        altHooks: ["Hinglish aur Urdu captions sirf 5 second mein", "Best free OpusClip alternative for India"],
+        caption: "Generate Roman Urdu, Hinglish, and English word-by-word captions automatically.",
+        hashtags: "#hinglish #urdu #reelsindia #viralshorts",
+        segments: [
+          { start: 25.2, end: 29.5, text: "HINGLISH AUR URDU CAPTIONS" },
+          { start: 29.5, end: 34.0, text: "SIRF EK CLICK MEIN READY" },
+          { start: 34.0, end: 38.0, text: "DOWNLOAD KARO AUR POST KARO" }
+        ]
+      }
+    ];
+
+    const state = {
+      currentScreen: 'screenHome',
+      flowType: 'long',
+      sourceType: 'local',
+      niche: 'Podcast / Talk',
+      analysisMode: 'voice', // 'voice' | 'video'
+      apiKey: safeStorage.get('long2viral_gemini_key') || '',
+      videoFile: null,
+      videoUrl: null,
+      youtubeUrl: '',
+      logoImg: null,
+      musicUrl: null,
+      customTranscript: '',
+      memeLibrary: [],
+      memeMode: 'cutin',
+      activeMemeId: null,
+      useVideoMemes: true,
+      useStickers: true,
+      useEmojis: true,
+      enabledBuiltinTags: ['shock', 'laugh', 'fire', 'fail', 'genius', 'wait'],
+      clipCount: 5,
+      clipLength: '15-35s',
+      resolution: '1080',
+      layout: 'crop',
+      facecamOffset: 55,
+      autoFaceTrack: true,
+      autoPanX: 0.5,
+      _trackFrameCount: 0,
+      safeZoneOn: false,
+      captionsOn: true,
+      captionStyleId: 'hormozi_punch',
+      captionMode: 'hormozi',
+      captionFont: 'Inter, sans-serif',
+      captionSize: 34,
+      captionPos: 0.74,
+      highlightColor: '#a3e635',
+      accent2: '#10b981',
+      textColor: '#ffffff',
+      watermark: '@Long2Viral',
+      progressLine: true,
+      hookBannerOn: true,
+      autoBrollOn: true,
+      studioVoiceOn: false,
+      memeSfx: false,
+      cutPauses: true,
+      clips: JSON.parse(JSON.stringify(DEMO_CLIPS)),
+      activeClipIndex: 0,
+      isPlaying: false,
+      isExporting: false,
+      animId: null,
+      procTimer: null,
+      lastSegIdx: -1
+    };
+
+    const ALL_SCREENS = [
+      'screenHome', 'screenLink', 'screenGamingChoice', 'screenLive',
+      'screenSetup', 'screenLook', 'screenProcessing', 'screenClips',
+      'screenSingleClip', 'screenEditClip', 'screenSettings'
+    ];
+
+    let lookAnimId = null;
+    function startLookPreviewLoop() {
+      cancelAnimationFrame(lookAnimId);
+      const startTs = performance.now();
+      function loop(now) {
+        if (state.currentScreen !== 'screenLook') return;
+        const c = state.clips[state.activeClipIndex] || DEMO_CLIPS[0];
+        const seg = (c.segments && c.segments[0]) || { start: 0, end: 3.5, text: 'ONE MISTAKE EVERYONE MAKES' };
+        const span = Math.max(1.5, seg.end - seg.start);
+        state._lookTime = seg.start + (((now - startTs) / 1000) % span);
+        state._lookProg = (((now - startTs) / 1000) % 6) / 6;
+        drawCanvas(document.getElementById('lookCanvas'), false);
+        lookAnimId = requestAnimationFrame(loop);
+      }
+      lookAnimId = requestAnimationFrame(loop);
+    }
+
+    function showScreen(id) {
+      state.currentScreen = id;
+      cancelAnimationFrame(lookAnimId);
+      ALL_SCREENS.forEach(s => {
+        const el = document.getElementById(s);
+        const isTarget = (s === id);
+        el.classList.toggle('hidden', !isTarget);
+        if (isTarget) {
+          el.classList.remove('screen-enter');
+          void el.offsetWidth;
+          el.classList.add('screen-enter');
+        }
+      });
+      const showBottom = (id === 'screenHome' || id === 'screenClips' || id === 'screenSettings');
+      document.getElementById('bottomNav').classList.toggle('hidden', !showBottom);
+      const navMake = document.getElementById('navMakeBtn');
+      const navClips = document.getElementById('navClipsBtn');
+      const navSet = document.getElementById('navSettingsBtn');
+      [navMake, navClips, navSet].forEach(n => n.className = 'flex flex-col items-center gap-0.5 text-muted hover:text-white');
+      if (id === 'screenHome') navMake.className = 'flex flex-col items-center gap-0.5 accent-text';
+      if (id === 'screenClips') navClips.className = 'flex flex-col items-center gap-0.5 accent-text';
+      if (id === 'screenSettings') navSet.className = 'flex flex-col items-center gap-0.5 accent-text';
+
+      if (id === 'screenLook') startLookPreviewLoop();
+      if (id === 'screenSingleClip') drawCanvas(document.getElementById('clipCanvas'), true);
+      window.scrollTo(0, 0);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastBox').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => document.getElementById('toastBox').classList.add('hidden'), 2800);
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function playSynthSfx(tag = 'pop') {
+      if (!state.memeSfx) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ac = new AC();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        if (tag === 'shock' || tag === 'fail') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(170, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(48, ac.currentTime + 0.22);
+          gain.gain.setValueAtTime(0.16, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.24);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + 0.24);
+        } else if (tag === 'fire') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ac.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.06, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + 0.16);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1040, ac.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.08, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.12);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + 0.12);
+        }
+      } catch (e) {}
+    }
+
+    const _trackCanvas = document.createElement('canvas');
+    _trackCanvas.width = 48; _trackCanvas.height = 27;
+    const _trackCtx = _trackCanvas.getContext('2d', { willReadFrequently: true });
+    function updateAutoSubjectTrack(video) {
+      if (!state.autoFaceTrack || !video || video.readyState < 2) return;
+      state._trackFrameCount = (state._trackFrameCount + 1) % 15;
+      if (state._trackFrameCount !== 1) return;
+      try {
+        _trackCtx.drawImage(video, 0, 0, 48, 27);
+        const data = _trackCtx.getImageData(0, 0, 48, 27).data;
+        let sumX = 0, weightSum = 0;
+        for (let y = 3; y < 22; y++) {
+          for (let x = 0; x < 48; x++) {
+            const idx = (y * 48 + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const isSkin = (r > 85 && g > 40 && b > 20 && r > g && r > b && (r - Math.min(g, b)) > 15);
+            const w = isSkin ? 3 : ((r + g + b) > 500 ? 0.5 : 0);
+            if (w > 0) { sumX += (x / 47) * w; weightSum += w; }
+          }
+        }
+        if (weightSum > 8) {
+          const target = Math.min(0.85, Math.max(0.15, sumX / weightSum));
+          state.autoPanX = state.autoPanX * 0.72 + target * 0.28;
+        }
+      } catch (e) {}
+    }
+
+    function drawCanvas(canvas, useScrubber) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const clip = state.clips[state.activeClipIndex] || DEMO_CLIPS[0];
+      const video = document.getElementById('sourceVideo');
+
+      ctx.fillStyle = '#06080c';
+      ctx.fillRect(0, 0, W, H);
+
+      const hasVideo = state.videoUrl && video.readyState >= 2;
+      if (hasVideo) {
+        const vw = video.videoWidth || 1280;
+        const vh = video.videoHeight || 720;
+        if (state.layout === 'split') {
+          const offsetRatio = state.facecamOffset / 100;
+          const sx = Math.max(0, Math.min(vw * 0.55, vw * offsetRatio * 0.55));
+          ctx.drawImage(video, sx, 0, vw * 0.45, vh, 0, 0, W, H * 0.45);
+          ctx.drawImage(video, 0, 0, vw, vh, 0, H * 0.45, W, H * 0.55);
+        } else if (state.layout === 'fit') {
+          ctx.save();
+          ctx.filter = 'blur(22px) brightness(0.45)';
+          const bs = Math.max(W / vw, H / vh);
+          ctx.drawImage(video, (W - vw * bs) / 2, (H - vh * bs) / 2, vw * bs, vh * bs);
+          ctx.restore();
+          const fs = Math.min(W / vw, H / vh);
+          ctx.drawImage(video, (W - vw * fs) / 2, (H - vh * fs) / 2, vw * fs, vh * fs);
+        } else {
+          updateAutoSubjectTrack(video);
+          const ta = W / H, va = vw / vh;
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (va > ta) {
+            sw = vh * ta;
+            const maxSx = Math.max(0, vw - sw);
+            sx = state.autoFaceTrack ? (maxSx * state.autoPanX) : (maxSx / 2);
+          } else {
+            sh = vw / ta; sy = (vh - sh) / 2;
+          }
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+        }
+      } else {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#132018');
+        g.addColorStop(0.5, '#0f172a');
+        g.addColorStop(1, '#06080c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(163,230,53,0.12)';
+        ctx.beginPath();
+        ctx.arc(W / 2, H * 0.36, 110, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.sourceType === 'youtube' ? 'YouTube Clip Ready' : '9:16 Clip Preview', W / 2, H * 0.35);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '16px Inter, sans-serif';
+        ctx.fillText(state.layout === 'split' ? 'Split-Cam Layout Active' : 'Long2Viral Studio Preview', W / 2, H * 0.40);
+      }
+
+      const bg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+      bg.addColorStop(0, 'rgba(0,0,0,0)');
+      bg.addColorStop(1, 'rgba(0,0,0,0.75)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, H * 0.55, W, H * 0.45);
+
+      if (state.progressLine) {
+        const pct = useScrubber ? (Number(document.getElementById('clipScrubber').value) / 100) : (state._lookProg ?? 0.42);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(0, 0, W, 8);
+        const pGrad = ctx.createLinearGradient(0, 0, W, 0);
+        pGrad.addColorStop(0, state.highlightColor);
+        pGrad.addColorStop(1, state.accent2 || '#10b981');
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(0, 0, W * pct, 8);
+      }
+
+      if (state.logoImg) {
+        const lw = 76;
+        const lh = (state.logoImg.height / state.logoImg.width) * lw;
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(state.logoImg, W - lw - 24, 28, lw, lh);
+        ctx.restore();
+      }
+
+      if (state.watermark.trim()) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 6;
+        ctx.fillText(state.watermark.trim(), W / 2, 54);
+        ctx.restore();
+      }
+
+      if (state.memeSfx || state.useVideoMemes || state.useStickers || state.useEmojis) {
+        const span = Math.max(1, clip.endSec - clip.startSec);
+        const curT = hasVideo
+          ? video.currentTime
+          : (useScrubber ? clip.startSec + (Number(document.getElementById('clipScrubber').value) / 100) * span : (state._lookTime ?? (clip.startSec + 3.5)));
+        const cues = Array.isArray(clip.memeCues) ? clip.memeCues : [];
+        const activeCue = cues.find(q => curT >= q.timeSec && curT <= q.timeSec + (q.durationSec || 2.5));
+        if (activeCue || (!useScrubber && state.memeLibrary.length)) {
+          const matchedMeme = activeCue
+            ? (state.memeLibrary.find(m => m.tag === activeCue.tag) || state.memeLibrary[0])
+            : state.memeLibrary[0];
+          if (state.useVideoMemes && matchedMeme && matchedMeme.enabled !== false && matchedMeme.type === 'video') {
+            const mv = document.getElementById('memeVideoPlayer');
+            if (state.activeMemeId !== matchedMeme.id) {
+              state.activeMemeId = matchedMeme.id;
+              mv.src = matchedMeme.url;
+              mv.currentTime = 0;
+              if (state.isPlaying) mv.play().catch(() => {});
+            } else if (state.isPlaying && mv.paused) {
+              mv.play().catch(() => {});
+            }
+            if (mv.readyState >= 2) {
+              const mvw = mv.videoWidth || 640, mvh = mv.videoHeight || 360;
+              if (state.memeMode === 'cutin' && useScrubber) {
+                const sc = Math.max(W / mvw, H / mvh);
+                ctx.drawImage(mv, (W - mvw * sc) / 2, (H - mvh * sc) / 2, mvw * sc, mvh * sc);
+              } else {
+                const mw = 230;
+                const mh = Math.min(190, (mvh / mvw) * mw);
+                const mx = (W - mw) / 2, my = H * 0.12;
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 18); ctx.clip();
+                ctx.drawImage(mv, mx, my, mw, mh);
+                ctx.restore();
+                ctx.save();
+                ctx.strokeStyle = state.highlightColor; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 18); ctx.stroke();
+                ctx.restore();
+              }
+            }
+          } else if (state.useStickers && matchedMeme && matchedMeme.enabled !== false && matchedMeme.img) {
+            const mw = 170;
+            const mh = Math.min(170, (matchedMeme.img.height / matchedMeme.img.width) * mw);
+            const mx = (W - mw) / 2, my = H * 0.14;
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 18); ctx.clip();
+            ctx.drawImage(matchedMeme.img, mx, my, mw, mh);
+            ctx.restore();
+            ctx.save();
+            ctx.strokeStyle = state.highlightColor; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 18); ctx.stroke();
+            ctx.restore();
+          } else if (state.useEmojis && clip.meme) {
+            ctx.save();
+            ctx.font = '60px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(clip.meme, W / 2, H * 0.22);
+            ctx.restore();
+          }
+        } else if (state.useEmojis && clip.meme && !cues.length) {
+          ctx.save();
+          ctx.font = '56px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(clip.meme, W / 2, H * 0.22);
+          ctx.restore();
+        }
+      }
+
+      // Auto B-Roll Visual Card
+      if (state.autoBrollOn && Array.isArray(clip.brollCues)) {
+        const span = Math.max(1, clip.endSec - clip.startSec);
+        const curT = hasVideo
+          ? video.currentTime
+          : (useScrubber ? clip.startSec + (Number(document.getElementById('clipScrubber').value) / 100) * span : (state._lookTime ?? (clip.startSec + 6.8)));
+        const bCue = clip.brollCues.find(b => curT >= b.timeSec && curT <= b.timeSec + (b.durationSec || 2.8));
+        if (bCue) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.strokeStyle = state.highlightColor;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(70, H * 0.25, W - 140, 62, 18); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 20px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${bCue.icon || '✨'}  ${bCue.label}`, W / 2, H * 0.25 + 38);
+          ctx.restore();
+        }
+      }
+
+      // 3s Animated Hook Banner
+      if (state.hookBannerOn && clip.title) {
+        const span = Math.max(1, clip.endSec - clip.startSec);
+        const curT = hasVideo
+          ? video.currentTime
+          : (useScrubber ? clip.startSec + (Number(document.getElementById('clipScrubber').value) / 100) * span : (state._lookTime ?? clip.startSec + 0.8));
+        const rel = curT - clip.startSec;
+        if (rel >= 0 && rel <= 3.2) {
+          const slide = Math.min(1, rel / 0.35);
+          const yPos = 88 + (1 - slide) * -30;
+          ctx.save();
+          ctx.globalAlpha = slide;
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = state.highlightColor;
+          ctx.beginPath(); ctx.roundRect(44, yPos, W - 88, 72, 18); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#060904';
+          ctx.font = '900 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          const shortTitle = String(clip.title).slice(0, 36) + (clip.title.length > 36 ? '...' : '');
+          ctx.fillText(shortTitle.toUpperCase(), W / 2, yPos + 42);
+          ctx.restore();
+        }
+      }
+
+      if (state.captionsOn && clip.segments && clip.segments.length) {
+        const span = Math.max(1, clip.endSec - clip.startSec);
+        const curT = hasVideo
+          ? video.currentTime
+          : (useScrubber ? clip.startSec + (Number(document.getElementById('clipScrubber').value) / 100) * span : (state._lookTime ?? (clip.segments[0].start + 0.5)));
+        const segIdx = clip.segments.findIndex(s => curT >= s.start && curT <= s.end);
+        const seg = segIdx >= 0 ? clip.segments[segIdx] : clip.segments[0];
+        if (useScrubber && state.isPlaying && segIdx !== state.lastSegIdx && segIdx >= 0) {
+          state.lastSegIdx = segIdx;
+          playSynthSfx();
+        }
+        drawWords(ctx, W, H, seg.text, curT, seg.start, seg.end);
+      }
+
+      // Reels/Shorts Safe-Zone Guide Overlay
+      if (state.safeZoneOn && !useScrubber) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(20, 75, W - 100, H - 250);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('SAFE ZONE (REELS / SHORTS)', 28, 96);
+        ctx.restore();
+      }
+    }
+
+    function drawWords(ctx, W, H, text, curT, sStart, sEnd) {
+      const words = String(text || '').trim().split(/\s+/);
+      const dur = Math.max(0.2, sEnd - sStart);
+      const prog = Math.min(0.999, Math.max(0, (curT - sStart) / dur));
+      const activeIdx = Math.floor(prog * words.length);
+      const fs = state.captionSize || 34;
+
+      ctx.save();
+      ctx.font = `800 ${fs}px ${state.captionFont}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const maxW = W - 64;
+      const lines = [];
+      let line = [], lineW = 0;
+      words.forEach((w, i) => {
+        const ww = ctx.measureText(w + ' ').width;
+        if (lineW + ww > maxW && line.length) {
+          lines.push(line); line = [{ w, i, ww }]; lineW = ww;
+        } else {
+          line.push({ w, i, ww }); lineW += ww;
+        }
+      });
+      if (line.length) lines.push(line);
+
+      const lh = fs + 14;
+      const startY = H * state.captionPos - ((lines.length - 1) * lh) / 2;
+      lines.forEach((ln, li) => {
+        const tot = ln.reduce((a, b) => a + b.ww, 0);
+        let cx = (W - tot) / 2;
+        const y = startY + li * lh;
+        ln.forEach(item => {
+          const isAct = item.i === activeIdx;
+          if (state.captionMode === 'karaoke' && isAct) {
+            ctx.fillStyle = state.highlightColor;
+            ctx.fillRect(cx - 4, y - fs * 0.55, item.ww, fs * 1.15);
+            ctx.fillStyle = '#060904';
+            ctx.fillText(item.w, cx, y);
+          } else {
+            ctx.lineWidth = Math.max(5, Math.round(fs * 0.2));
+            ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+            ctx.strokeText(item.w, cx, y);
+            ctx.fillStyle = (state.captionMode === 'hormozi' && isAct) ? state.highlightColor : state.textColor;
+            ctx.fillText(item.w, cx, y);
+          }
+          cx += item.ww;
+        });
+      });
+      ctx.restore();
+    }
+
+    function renderClips() {
+      document.getElementById('clipsTotalBadge').textContent = `${state.clips.length} clips`;
+      document.getElementById('clipsMadeCount').textContent = state.clips.length;
+      document.getElementById('bottomClipsCount').textContent = state.clips.length;
+      document.getElementById('homeVaultCount').textContent = state.clips.length;
+      document.getElementById('settingsClipsCount').textContent = `${state.clips.length} clips`;
+
+      const cont = document.getElementById('clipsListContainer');
+      if (!state.clips.length) {
+        cont.innerHTML = `<div class="app-card rounded-2xl p-8 text-center text-xs text-muted">Vault is empty. Start a workflow on Create tab or click Try Demo.</div>`;
+        return;
+      }
+      cont.innerHTML = state.clips.map((c, idx) => {
+        const dur = Math.max(1, Math.round(c.endSec - c.startSec));
+        return `
+          <button type="button" data-cidx="${idx}" class="clip-list-card w-full app-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
+            <div class="w-12 h-20 rounded-xl bg-gradient-to-br from-white/10 via-white/5 to-slate-900 border border-white/10 flex flex-col items-center justify-center shrink-0">
+              <span class="text-lg">${esc(c.meme || '🎬')}</span>
+              <span class="text-[10px] font-mono text-muted mt-0.5">${fmtTime(dur)}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold leading-snug line-clamp-2">${esc(c.title)}</div>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-pill">Score ${c.score}</span>
+                <span class="text-[11px] text-muted font-mono">${fmtTime(c.startSec)}–${fmtTime(c.endSec)}</span>
+              </div>
+              <p class="text-[11px] text-muted mt-1 truncate">${esc(c.reason)}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openSingleClip(idx) {
+      state.activeClipIndex = idx;
+      const c = state.clips[idx];
+      if (!c) return;
+      document.getElementById('singleClipScore').textContent = `Score ${c.score}`;
+      document.getElementById('singleTitle').textContent = c.title;
+      document.getElementById('singleCaption').textContent = c.caption;
+      document.getElementById('singleHashtags').textContent = c.hashtags;
+      document.getElementById('singleReason').textContent = `Why it works: ${c.reason || 'High engagement hook'}`;
+      document.getElementById('clipEndTime').textContent = fmtTime(c.endSec - c.startSec);
+      document.getElementById('clipCurTime').textContent = '0:00';
+      document.getElementById('clipScrubber').value = 0;
+      document.getElementById('clipMetaLine').textContent = `9:16 • ${fmtTime(c.endSec - c.startSec)} • ${state.resolution === 'auto' ? '1080p' : state.resolution + 'p'}`;
+      document.getElementById('hookStrengthBadge').textContent = `3s Hook: ${c.score >= 85 ? 'Strong' : 'Good'}`;
+
+      const hooks = c.altHooks || [`Wait until you hear this: ${c.title}`, `Nobody talks about this: ${c.title}`];
+      document.getElementById('altHooksList').innerHTML = hooks.map((h, i) => `
+        <button type="button" data-hook="${esc(h)}" class="swap-hook-btn w-full text-left app-sub rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:opacity-85">
+          <span class="truncate">${i + 1}. ${esc(h)}</span>
+          <span class="text-[10px] font-bold accent-text shrink-0">Use</span>
+        </button>
+      `).join('');
+
+      const video = document.getElementById('sourceVideo');
+      if (state.videoUrl && video.readyState >= 1) video.currentTime = c.startSec;
+      showScreen('screenSingleClip');
+    }
+
+    function renderCaptionStyles(cat) {
+      const grid = document.getElementById('captionStylesGrid');
+      const items = CAPTION_STYLES.filter(s => s.cat === cat);
+      grid.innerHTML = items.map(s => {
+        const active = s.id === state.captionStyleId;
+        return `
+          <button type="button" data-sid="${s.id}" class="cstyle-card p-3 rounded-2xl border text-left transition ${active ? 'accent-border' : 'app-sub'}">
+            <div class="h-14 rounded-xl bg-[#06080c] flex items-center justify-center px-2 mb-2 text-center">
+              <span class="text-xs font-extrabold text-white" style="font-family:${s.font}">THE ONE <span style="color:var(--accent)">MISTAKE</span></span>
+            </div>
+            <div class="text-xs font-bold">${s.name}</div>
+            <div class="text-[10px] text-muted">${s.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startClipLoop() {
+      cancelAnimationFrame(state.animId);
+      const video = document.getElementById('sourceVideo');
+      const canvas = document.getElementById('clipCanvas');
+      function tick() {
+        const c = state.clips[state.activeClipIndex];
+        if (c && state.videoUrl && video.readyState >= 2) {
+          if (video.currentTime >= c.endSec) {
+            if (state.isExporting) { stopExport(); return; }
+            video.currentTime = c.startSec;
+          }
+          const span = Math.max(0.1, c.endSec - c.startSec);
+          const rel = Math.max(0, video.currentTime - c.startSec);
+          document.getElementById('clipScrubber').value = Math.min(100, (rel / span) * 100);
+          document.getElementById('clipCurTime').textContent = fmtTime(rel);
+        }
+        drawCanvas(canvas, true);
+        if (state.isPlaying) state.animId = requestAnimationFrame(tick);
+      }
+      state.animId = requestAnimationFrame(tick);
+    }
+
+    let mediaRecorder = null, recChunks = [];
+    function exportClipWebm() {
+      const video = document.getElementById('sourceVideo');
+      const canvas = document.getElementById('clipCanvas');
+      if (!state.videoUrl) { showToast('Export ke liye pehle device se video upload karein!'); return; }
+      const c = state.clips[state.activeClipIndex];
+      if (!c || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        showToast('Browser export supported nahi hai.'); return;
+      }
+      state.isExporting = true;
+      document.getElementById('exportingBadge').classList.remove('hidden');
+      recChunks = [];
+      const stream = canvas.captureStream(30);
+      try {
+        const vs = video.captureStream ? video.captureStream() : null;
+        if (vs) vs.getAudioTracks().forEach(t => stream.addTrack(t));
+      } catch (e) {}
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+      mediaRecorder.ondataavailable = ev => { if (ev.data?.size > 0) recChunks.push(ev.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `long2viral_${state.activeClipIndex + 1}.webm`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('Saved clip (.webm)!');
+      };
+      video.currentTime = c.startSec;
+      video.play().catch(() => {});
+      state.isPlaying = true;
+      mediaRecorder.start(200);
+      startClipLoop();
+    }
+
+    function stopExport() {
+      state.isExporting = false;
+      state.isPlaying = false;
+      document.getElementById('sourceVideo').pause();
+      document.getElementById('memeVideoPlayer').pause();
+      if (state.musicUrl) document.getElementById('bgMusicPlayer').pause();
+      document.getElementById('exportingBadge').classList.add('hidden');
+      document.getElementById('clipPlayIcon').setAttribute('data-lucide', 'play');
+      lucide.createIcons();
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    }
+
+    function setProcProgress(pct, stepIdx, title) {
+      const offset = 326.7 - (326.7 * pct) / 100;
+      document.getElementById('procRing').style.strokeDashoffset = offset;
+      document.getElementById('procPctText').textContent = `${pct}%`;
+      document.getElementById('procMainTitle').textContent = title;
+      ['procStep1', 'procStep2', 'procStep3'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (i + 1 < stepIdx) el.className = 'flex items-center gap-2.5 accent-text font-bold';
+        else if (i + 1 === stepIdx) el.className = 'flex items-center gap-2.5 font-bold';
+        else el.className = 'flex items-center gap-2.5 text-muted';
+      });
+    }
+
+    async function runGeminiProcessing() {
+      if (!state.apiKey) {
+        showScreen('screenProcessing');
+        setProcProgress(25, 1, 'Running Demo Preview (Add AI Key for real video)');
+        clearInterval(state.procTimer);
+        let p = 25;
+        state.procTimer = setInterval(() => {
+          p += 25;
+          if (p === 50) setProcProgress(50, 2, 'Scoring viral hooks & memes');
+          if (p === 75) setProcProgress(75, 3, 'Preparing Your Clips');
+          if (p >= 100) {
+            clearInterval(state.procTimer);
+            renderClips();
+            showScreen('screenClips');
+            showToast('Demo clips ready! Add free Gemini key in Settings for real videos.');
+          }
+        }, 500);
+        return;
+      }
+
+      if (!state.customTranscript && state.sourceType === 'local' && !state.videoFile) {
+        showToast('Please select a video file first.'); return;
+      }
+      if (!state.customTranscript && state.sourceType === 'youtube' && !state.youtubeUrl) {
+        showToast('Please paste a YouTube URL first.'); return;
+      }
+
+      showScreen('screenProcessing');
+      setProcProgress(20, 1, 'Analyzing audio & visuals');
+
+      const lenVal = state.clipLength === 'custom'
+        ? `${document.getElementById('customMinLen').value || 15}-${document.getElementById('customMaxLen').value || 40}s`
+        : state.clipLength;
+      const instr = document.getElementById('aiPromptInput').value.trim();
+      const audience = document.getElementById('audienceInput').value.trim();
+      const lang = document.getElementById('languageSelect').value;
+      const memeTags = state.memeLibrary.length ? state.memeLibrary.map(m => m.tag).join(', ') : state.enabledBuiltinTags.join(', ');
+
+      const modeHint = state.analysisMode === 'voice'
+        ? 'Focus primarily on spoken words, vocal tone, excitement, laughter, and emotional delivery.'
+        : 'Analyze BOTH visual action/expressions/on-screen events AND spoken audio/tone.';
+      const prompt = `You are a viral short-form video editor specializing in ${state.niche}. ${modeHint} Analyze this ${state.customTranscript ? 'transcript' : 'video'} and return ONLY valid JSON with "clips" (up to ${state.clipCount} clips, ~${lenVal} each, language: ${lang}, audience: ${audience || 'General'}, instructions: ${instr || 'None'}). Where a punchline or reaction happens, add "memeCues": [{"timeSec": 12.5, "tag": "one of [${memeTags}]", "durationSec": 2.5}].
+Schema:
+{"clips":[{"title":"Hook title <60 chars","score":88,"startSec":10,"endSec":35,"meme":"🔥","memeCues":[{"timeSec":12.5,"tag":"shock","durationSec":2.5}],"reason":"Why viral","altHooks":["Alt hook 1","Alt hook 2"],"caption":"Post caption","hashtags":"#shorts #reels","segments":[{"start":10,"end":14,"text":"LINE"}]}]}`;
+
+      try {
+        const parts = [{ text: prompt }];
+        if (state.customTranscript) {
+          parts.push({ text: state.customTranscript.slice(0, 60000) });
+        } else if (state.sourceType === 'youtube') {
+          parts.unshift({ file_data: { file_uri: state.youtubeUrl } });
+        } else {
+          if (state.videoFile.size > 200 * 1024 * 1024) throw new Error('Max 200MB in browser');
+          const upRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=media&key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': state.videoFile.type || 'video/mp4', 'X-Goog-Upload-Protocol': 'raw' },
+            body: state.videoFile
+          });
+          const upJson = await upRes.json();
+          if (!upRes.ok || !upJson.file?.uri) throw new Error(upJson?.error?.message || 'Upload failed');
+          let fState = upJson.file.state, tries = 0;
+          while (fState === 'PROCESSING' && tries < 20) {
+            await new Promise(r => setTimeout(r, 2000));
+            const chk = await (await fetch(`https://generativelanguage.googleapis.com/v1beta/${upJson.file.name}?key=${encodeURIComponent(state.apiKey)}`)).json();
+            fState = chk.state; tries++;
+          }
+          parts.unshift({ file_data: { mime_type: state.videoFile.type || 'video/mp4', file_uri: upJson.file.uri } });
+        }
+
+        setProcProgress(60, 2, 'Scoring viral hooks & memes');
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || 'Gemini API error');
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (!Array.isArray(parsed.clips) || !parsed.clips.length) throw new Error('No clips returned');
+
+        setProcProgress(95, 3, 'Preparing Your Clips');
+        state.clips = parsed.clips;
+        renderClips();
+        setTimeout(() => {
+          showScreen('screenClips');
+          showToast(`${state.clips.length} clips ready in Vault!`);
+        }, 400);
+      } catch (err) {
+        showScreen('screenLook');
+        showToast(`Error: ${err.message}`);
+      }
+    }
+
+    function openSetupFor(flow, source) {
+      state.flowType = flow;
+      state.sourceType = source;
+      const titles = {
+        single: 'Single Reel Blueprint', long: 'Podcast & Long Cut', link: 'YouTube Link Blueprint',
+        gaming: 'Split-Cam Blueprint', memes: 'Meme & Reaction Cut', live_clips: 'Live Radar Blueprint'
+      };
+      document.getElementById('setupScreenTitle').textContent = titles[flow] || 'Clip Setup';
+      document.getElementById('setupFacecamCard').classList.toggle('hidden', flow !== 'gaming');
+      document.getElementById('setupClipCountBlock').classList.toggle('hidden', flow === 'single');
+      if (flow === 'single') state.clipCount = 1;
+      else if (state.clipCount === 1) state.clipCount = 5;
+      document.getElementById('clipCountDisplay').textContent = state.clipCount;
+      state.layout = (flow === 'gaming') ? 'split' : 'crop';
+      state.analysisMode = (flow === 'gaming') ? 'video' : 'voice';
+      document.querySelectorAll('.amode-btn').forEach(x => x.className = x.dataset.amode === state.analysisMode ? 'amode-btn app-card rounded-2xl p-3 text-left accent-border' : 'amode-btn app-card rounded-2xl p-3 text-left');
+      if (flow === 'memes') {
+        state.memeSfx = true;
+        document.getElementById('memeSfxToggle').checked = true;
+      }
+      showScreen('screenSetup');
+    }
+
+    function updateKeyLabels() {
+      document.getElementById('settingsKeyTitle').textContent = state.apiKey ? 'AI Key Saved (Tap to change)' : 'Add Free Gemini API Key';
+      document.getElementById('apiKeyInput').value = state.apiKey;
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Copied!')).catch(() => fallbackCopy(txt));
+      } else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
+      ta.remove();
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.querySelectorAll('.home-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.home-card').forEach(x => x.classList.remove('card-active'));
+        btn.classList.add('card-active');
+        const act = btn.dataset.homeAction;
+        state.flowType = act;
+        if (act === 'single' || act === 'long' || act === 'memes') {
+          state.sourceType = 'local';
+          document.getElementById('globalVideoInput').click();
+        } else if (act === 'link') {
+          document.getElementById('linkScreenTitle').textContent = 'YouTube Link';
+          showScreen('screenLink');
+        } else if (act === 'gaming') {
+          showScreen('screenGamingChoice');
+        } else if (act === 'live_clips') {
+          showScreen('screenLive');
+        }
+      });
+    });
+
+    document.getElementById('quickUploadBtn').addEventListener('click', () => {
+      state.flowType = 'long';
+      document.getElementById('globalVideoInput').click();
+    });
+    document.getElementById('quickUrlBtn').addEventListener('click', () => {
+      state.flowType = 'link';
+      showScreen('screenLink');
+    });
+    document.getElementById('homeOpenVaultBtn').addEventListener('click', () => {
+      renderClips();
+      showScreen('screenClips');
+    });
+
+    document.getElementById('globalVideoInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      state.videoFile = f;
+      if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+      state.videoUrl = URL.createObjectURL(f);
+      const vid = document.getElementById('sourceVideo');
+      vid.src = state.videoUrl;
+      vid.onloadedmetadata = () => {
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        document.getElementById('setupFileMeta').textContent = `${f.name} • ${fmtTime(vid.duration)} • ${mb} MB`;
+      };
+      openSetupFor(state.flowType, 'local');
+    });
+
+    document.getElementById('gamingPhoneBtn').addEventListener('click', () => {
+      state.flowType = 'gaming';
+      document.getElementById('globalVideoInput').click();
+    });
+    document.getElementById('gamingLinkBtn').addEventListener('click', () => {
+      state.flowType = 'gaming';
+      document.getElementById('linkScreenTitle').textContent = 'Split-Cam YouTube Link';
+      showScreen('screenLink');
+    });
+    document.getElementById('lookUpLinkBtn').addEventListener('click', () => {
+      const u = document.getElementById('youtubeUrlInput').value.trim();
+      if (!u) { showToast('Paste a YouTube link first'); return; }
+      state.youtubeUrl = u;
+      document.getElementById('setupFileMeta').textContent = u;
+      openSetupFor(state.flowType === 'gaming' ? 'gaming' : 'link', 'youtube');
+    });
+
+    document.getElementById('liveScoreSlider').addEventListener('input', e => document.getElementById('liveScoreVal').textContent = e.target.value);
+    document.getElementById('liveStopMinSlider').addEventListener('input', e => document.getElementById('liveStopMinVal').textContent = e.target.value);
+    document.getElementById('liveMaxClipsSlider').addEventListener('input', e => {
+      document.getElementById('liveMaxClipsVal').textContent = e.target.value;
+      document.getElementById('liveMaxClipsText').textContent = e.target.value;
+    });
+    document.getElementById('liveKeepMinSlider').addEventListener('input', e => {
+      document.getElementById('liveKeepMinVal').textContent = e.target.value;
+      document.getElementById('liveKeepMinText').textContent = e.target.value;
+    });
+    document.getElementById('liveMoreBtn').addEventListener('click', () => document.getElementById('liveMorePanel').classList.toggle('hidden'));
+    document.getElementById('liveQualityBtns').addEventListener('click', e => {
+      const b = e.target.closest('.lq-btn'); if (!b) return;
+      document.querySelectorAll('.lq-btn').forEach(x => x.className = 'lq-btn py-2 rounded-xl text-xs font-bold app-sub');
+      b.className = 'lq-btn py-2 rounded-xl text-xs font-bold accent-btn';
+    });
+    document.getElementById('liveNextBtn').addEventListener('click', () => {
+      const u = document.getElementById('liveStreamUrlInput').value.trim();
+      state.youtubeUrl = u || 'https://www.youtube.com/watch?v=live';
+      document.getElementById('setupFileMeta').textContent = state.youtubeUrl;
+      openSetupFor('live_clips', 'youtube');
+    });
+
+    document.getElementById('nichePillsRow').addEventListener('click', e => {
+      const b = e.target.closest('.niche-btn'); if (!b) return;
+      document.querySelectorAll('.niche-btn').forEach(x => x.className = 'niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card');
+      b.className = 'niche-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold accent-pill';
+      state.niche = b.dataset.niche;
+      showToast(`AI tuned for ${state.niche}`);
+    });
+
+    document.getElementById('facecamOffsetSlider').addEventListener('input', e => { state.facecamOffset = Number(e.target.value); });
+    document.getElementById('partWholeBtn').addEventListener('click', () => {
+      document.getElementById('partWholeBtn').className = 'py-2 rounded-xl text-xs font-bold accent-btn';
+      document.getElementById('partPickBtn').className = 'py-2 rounded-xl text-xs font-bold text-muted';
+      document.getElementById('partInputsRow').classList.add('hidden');
+    });
+    document.getElementById('partPickBtn').addEventListener('click', () => {
+      document.getElementById('partPickBtn').className = 'py-2 rounded-xl text-xs font-bold accent-btn';
+      document.getElementById('partWholeBtn').className = 'py-2 rounded-xl text-xs font-bold text-muted';
+      document.getElementById('partInputsRow').classList.remove('hidden');
+    });
+    document.getElementById('clipCountMinus').addEventListener('click', () => {
+      state.clipCount = Math.max(1, state.clipCount - 1);
+      document.getElementById('clipCountDisplay').textContent = state.clipCount;
+    });
+    document.getElementById('clipCountPlus').addEventListener('click', () => {
+      state.clipCount = Math.min(30, state.clipCount + 1);
+      document.getElementById('clipCountDisplay').textContent = state.clipCount;
+    });
+    document.getElementById('lengthPresetBtns').addEventListener('click', e => {
+      const b = e.target.closest('.len-btn'); if (!b) return;
+      document.querySelectorAll('.len-btn').forEach(x => x.className = 'len-btn app-card rounded-xl py-2 px-1 text-center');
+      b.className = 'len-btn app-card rounded-xl py-2 px-1 text-center accent-border';
+      state.clipLength = b.dataset.len;
+      document.getElementById('customLenRow').classList.toggle('hidden', state.clipLength !== 'custom');
+    });
+    document.getElementById('setupResBtns').addEventListener('click', e => {
+      const b = e.target.closest('.sres-btn'); if (!b) return;
+      document.querySelectorAll('.sres-btn').forEach(x => x.className = 'sres-btn py-2 rounded-xl text-xs font-bold app-card');
+      b.className = 'sres-btn py-2 rounded-xl text-xs font-bold accent-btn';
+      state.resolution = b.dataset.res;
+    });
+    document.getElementById('attachInstrBtn').addEventListener('click', () => document.getElementById('instructionsFileInput').click());
+    document.getElementById('instructionsFileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById('aiPromptInput').value = String(r.result || '').slice(0, 1000); showToast('Brief loaded!'); };
+      r.readAsText(f);
+    });
+    document.getElementById('clearInstrBtn').addEventListener('click', () => { document.getElementById('aiPromptInput').value = ''; });
+    document.getElementById('setupMoreBtn').addEventListener('click', () => document.getElementById('setupMorePanel').classList.toggle('hidden'));
+    document.getElementById('chooseTranscriptBtn').addEventListener('click', () => document.getElementById('transcriptFileInput').click());
+    document.getElementById('transcriptFileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      document.getElementById('transcriptFileName').textContent = f.name;
+      const r = new FileReader();
+      r.onload = () => { state.customTranscript = String(r.result || ''); showToast('Transcript ready!'); };
+      r.readAsText(f);
+    });
+    document.getElementById('transcriptPasteInput').addEventListener('input', e => { state.customTranscript = e.target.value; });
+    document.getElementById('nextToLookBtn').addEventListener('click', () => showScreen('screenLook'));
+
+    document.getElementById('safeZoneToggleBtn').addEventListener('click', () => {
+      state.safeZoneOn = !state.safeZoneOn;
+      document.getElementById('safeZoneToggleBtn').className = state.safeZoneOn
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold accent-pill flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-bold app-card flex items-center gap-1';
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+
+    document.getElementById('brandKitsRow').addEventListener('click', e => {
+      const b = e.target.closest('.kit-btn'); if (!b) return;
+      document.querySelectorAll('.kit-btn').forEach(x => x.className = 'kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold app-card');
+      b.className = 'kit-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold accent-pill';
+      const kit = b.dataset.kit;
+      if (kit === 'hormozi') { state.captionMode = 'hormozi'; state.captionFont = 'Inter, sans-serif'; state.highlightColor = '#a3e635'; }
+      if (kit === 'podcast') { state.captionMode = 'bold'; state.captionFont = 'Inter, sans-serif'; state.highlightColor = '#38bdf8'; }
+      if (kit === 'gaming') { state.captionMode = 'karaoke'; state.captionFont = 'Impact, sans-serif'; state.highlightColor = '#f472b6'; }
+      if (kit === 'story') { state.captionMode = 'bold'; state.captionFont = 'Georgia, serif'; state.highlightColor = '#facc15'; }
+      drawCanvas(document.getElementById('lookCanvas'), false);
+      showToast(`${b.textContent} kit applied!`);
+    });
+    document.getElementById('captionsMasterToggle').addEventListener('change', e => { state.captionsOn = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('toggleCustomizeLookBtn').addEventListener('click', () => document.getElementById('customizeLookPanel').classList.toggle('hidden'));
+    document.getElementById('highlightSwatches').addEventListener('click', e => {
+      const b = e.target.closest('.hl-swatch'); if (!b) return;
+      document.querySelectorAll('.hl-swatch').forEach(x => x.classList.remove('ring-2', 'ring-white'));
+      b.classList.add('ring-2', 'ring-white');
+      state.highlightColor = b.dataset.color;
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('textSwatches').addEventListener('click', e => {
+      const b = e.target.closest('.txt-swatch'); if (!b) return;
+      document.querySelectorAll('.txt-swatch').forEach(x => x.classList.remove('accent-ring'));
+      b.classList.add('accent-ring');
+      state.textColor = b.dataset.tcolor;
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('lookSizeSlider').addEventListener('input', e => {
+      state.captionSize = Number(e.target.value);
+      document.getElementById('lookSizeVal').textContent = `${state.captionSize}px`;
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('captionPosBtns').addEventListener('click', e => {
+      const b = e.target.closest('.pos-btn'); if (!b) return;
+      document.querySelectorAll('.pos-btn').forEach(x => x.className = 'pos-btn py-1.5 rounded-xl text-xs font-bold app-sub');
+      b.className = 'pos-btn py-1.5 rounded-xl text-xs font-bold accent-btn';
+      state.captionPos = Number(b.dataset.pos);
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('fontBtns').addEventListener('click', e => {
+      const b = e.target.closest('.font-btn'); if (!b) return;
+      document.querySelectorAll('.font-btn').forEach(x => x.className = 'font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold app-sub');
+      b.className = 'font-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold accent-btn';
+      state.captionFont = b.dataset.font;
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('progressLineToggle').addEventListener('change', e => { state.progressLine = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('memeSfxToggle').addEventListener('change', e => { state.memeSfx = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('watermarkInput').addEventListener('input', e => { state.watermark = e.target.value; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('cutPausesToggle').addEventListener('change', e => { state.cutPauses = e.target.checked; });
+
+    document.getElementById('tickVideoMemes').addEventListener('change', e => { state.useVideoMemes = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('tickStickers').addEventListener('change', e => { state.useStickers = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('tickEmojis').addEventListener('change', e => { state.useEmojis = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+
+    document.getElementById('builtinPackRow').addEventListener('click', e => {
+      const b = e.target.closest('.bpack-btn'); if (!b) return;
+      const tag = b.dataset.btag;
+      const idx = state.enabledBuiltinTags.indexOf(tag);
+      const rawLabel = b.textContent.replace(/^[✓☐]\s*/, '');
+      if (idx >= 0) {
+        state.enabledBuiltinTags.splice(idx, 1);
+        b.className = 'bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold app-sub opacity-50';
+        b.textContent = '☐ ' + rawLabel;
+      } else {
+        state.enabledBuiltinTags.push(tag);
+        b.className = 'bpack-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold accent-pill';
+        b.textContent = '✓ ' + rawLabel;
+      }
+    });
+
+    function renderMemeLibrary() {
+      document.getElementById('memeCountVal').textContent = state.memeLibrary.length;
+      const grid = document.getElementById('memeLibraryGrid');
+      if (!state.memeLibrary.length) {
+        grid.innerHTML = '<div class="text-[11px] text-muted py-1">Built-in 6 SFX/Reaction presets active! Upload MP4/WebM to add custom video memes.</div>';
+        return;
+      }
+      grid.innerHTML = state.memeLibrary.map((m, idx) => `
+        <div class="shrink-0 w-16 app-sub rounded-xl p-1.5 flex flex-col items-center gap-1 relative ${m.enabled === false ? 'opacity-45' : ''}">
+          ${m.type === 'video'
+            ? `<div class="w-12 h-12 rounded-lg bg-black/70 flex items-center justify-center text-lg">🎬</div>`
+            : `<img src="${m.url}" alt="${esc(m.tag)}" class="w-12 h-12 object-cover rounded-lg" />`}
+          <button type="button" data-tidx="${idx}" class="tick-meme-btn text-[9px] font-bold accent-text truncate w-full text-center">${m.enabled === false ? '☐ ' : '✓ '}${esc(m.tag)}</button>
+          <button type="button" data-midx="${idx}" class="del-meme-btn absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('memeModeBtns').addEventListener('click', e => {
+      const b = e.target.closest('.mmode-btn'); if (!b) return;
+      document.querySelectorAll('.mmode-btn').forEach(x => x.className = 'mmode-btn py-1.5 rounded-xl text-[11px] font-bold app-sub');
+      b.className = 'mmode-btn py-1.5 rounded-xl text-[11px] font-bold accent-btn';
+      state.memeMode = b.dataset.mmode;
+      drawCanvas(document.getElementById('lookCanvas'), false);
+    });
+    document.getElementById('uploadMemesBtn').addEventListener('click', () => document.getElementById('memeFilesInput').click());
+    document.getElementById('memeFilesInput').addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const tags = ['shock', 'laugh', 'fire', 'genius'];
+      files.forEach((f, i) => {
+        const url = URL.createObjectURL(f);
+        const lower = f.name.toLowerCase();
+        const guessedTag = lower.includes('laugh') || lower.includes('funny') ? 'laugh'
+          : (lower.includes('shock') || lower.includes('omg') ? 'shock'
+          : (lower.includes('fire') ? 'fire' : tags[(state.memeLibrary.length + i) % tags.length]));
+        if (f.type.startsWith('video/')) {
+          state.memeLibrary.push({ id: Date.now() + i, name: f.name, tag: guessedTag, type: 'video', img: null, url, enabled: true });
+          state.memeSfx = true; document.getElementById('memeSfxToggle').checked = true;
+          renderMemeLibrary(); drawCanvas(document.getElementById('lookCanvas'), false);
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            state.memeLibrary.push({ id: Date.now() + i, name: f.name, tag: guessedTag, type: 'image', img, url, enabled: true });
+            state.memeSfx = true; document.getElementById('memeSfxToggle').checked = true;
+            renderMemeLibrary(); drawCanvas(document.getElementById('lookCanvas'), false);
+          };
+          img.src = url;
+        }
+      });
+      showToast(`${files.length} video/meme clip(s) added!`);
+    });
+    document.getElementById('memeLibraryGrid').addEventListener('click', e => {
+      const db = e.target.closest('.del-meme-btn');
+      if (db) { state.memeLibrary.splice(Number(db.dataset.midx), 1); renderMemeLibrary(); drawCanvas(document.getElementById('lookCanvas'), false); return; }
+      const tb = e.target.closest('.tick-meme-btn');
+      if (tb) {
+        const m = state.memeLibrary[Number(tb.dataset.tidx)];
+        if (m) { m.enabled = (m.enabled === false); renderMemeLibrary(); drawCanvas(document.getElementById('lookCanvas'), false); }
+      }
+    });
+
+    document.getElementById('addLogoBtn').addEventListener('click', () => document.getElementById('logoFileInput').click());
+    document.getElementById('logoFileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        state.logoImg = img;
+        document.getElementById('logoBtnText').textContent = f.name;
+        drawCanvas(document.getElementById('lookCanvas'), false);
+        showToast('Logo added!');
+      };
+      img.src = URL.createObjectURL(f);
+    });
+
+    document.getElementById('addMusicBtn').addEventListener('click', () => document.getElementById('musicFileInput').click());
+    document.getElementById('musicFileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (state.musicUrl) URL.revokeObjectURL(state.musicUrl);
+      state.musicUrl = URL.createObjectURL(f);
+      const mp = document.getElementById('bgMusicPlayer');
+      mp.src = state.musicUrl; mp.volume = 0.25;
+      document.getElementById('musicBtnText').textContent = f.name;
+      document.getElementById('musicVolRow').classList.remove('hidden');
+      showToast('Music added!');
+    });
+    document.getElementById('musicVolSlider').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      document.getElementById('musicVolVal').textContent = `${v}%`;
+      document.getElementById('bgMusicPlayer').volume = v / 100;
+    });
+
+    document.getElementById('openCaptionStylesBtn').addEventListener('click', () => { renderCaptionStyles('punch'); document.getElementById('captionModal').classList.remove('hidden'); });
+    document.getElementById('quickChangeStyleBtn').addEventListener('click', () => { renderCaptionStyles('punch'); document.getElementById('captionModal').classList.remove('hidden'); });
+    document.getElementById('closeCaptionModalBtn').addEventListener('click', () => document.getElementById('captionModal').classList.add('hidden'));
+    document.getElementById('captionCatPills').addEventListener('click', e => {
+      const b = e.target.closest('.ccat-btn'); if (!b) return;
+      document.querySelectorAll('.ccat-btn').forEach(x => x.className = 'ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold app-sub');
+      b.className = 'ccat-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold accent-btn';
+      renderCaptionStyles(b.dataset.cat);
+    });
+    document.getElementById('captionStylesGrid').addEventListener('click', e => {
+      const card = e.target.closest('.cstyle-card'); if (!card) return;
+      const st = CAPTION_STYLES.find(x => x.id === card.dataset.sid); if (!st) return;
+      state.captionStyleId = st.id; state.captionMode = st.mode; state.captionFont = st.font;
+      document.getElementById('activeStyleName').textContent = st.name;
+      document.getElementById('activeStyleDesc').textContent = st.desc;
+      document.getElementById('captionModal').classList.add('hidden');
+      drawCanvas(document.getElementById('lookCanvas'), false);
+      drawCanvas(document.getElementById('clipCanvas'), true);
+    });
+
+    document.getElementById('findBestMomentsBtn').addEventListener('click', runGeminiProcessing);
+    document.getElementById('stopProcessingBtn').addEventListener('click', () => { clearInterval(state.procTimer); showScreen('screenLook'); });
+    document.getElementById('stopProcessingTopBtn').addEventListener('click', () => { clearInterval(state.procTimer); showScreen('screenLook'); });
+
+    document.getElementById('clipsListContainer').addEventListener('click', e => {
+      const card = e.target.closest('.clip-list-card');
+      if (card) openSingleClip(Number(card.dataset.cidx));
+    });
+    document.getElementById('clipPlayPauseBtn').addEventListener('click', () => {
+      const vid = document.getElementById('sourceVideo');
+      const mp = document.getElementById('bgMusicPlayer');
+      if (!state.videoUrl) { showToast('Upload a video on Create tab for live playback!'); return; }
+      const c = state.clips[state.activeClipIndex];
+      if (state.isPlaying) {
+        vid.pause(); document.getElementById('memeVideoPlayer').pause();
+        if (state.musicUrl) mp.pause();
+        state.isPlaying = false;
+        document.getElementById('clipPlayIcon').setAttribute('data-lucide', 'play');
+        lucide.createIcons();
+        cancelAnimationFrame(state.animId);
+      } else {
+        if (c && (vid.currentTime < c.startSec || vid.currentTime >= c.endSec)) vid.currentTime = c.startSec;
+        vid.play().catch(() => {}); if (state.musicUrl) mp.play().catch(() => {});
+        state.isPlaying = true;
+        document.getElementById('clipPlayIcon').setAttribute('data-lucide', 'pause');
+        lucide.createIcons();
+        startClipLoop();
+      }
+    });
+    document.getElementById('clipScrubber').addEventListener('input', e => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      const off = (Number(e.target.value) / 100) * Math.max(0.1, c.endSec - c.startSec);
+      document.getElementById('clipCurTime').textContent = fmtTime(off);
+      const vid = document.getElementById('sourceVideo');
+      if (state.videoUrl && vid.readyState >= 1) vid.currentTime = c.startSec + off;
+      drawCanvas(document.getElementById('clipCanvas'), true);
+    });
+    document.getElementById('altHooksList').addEventListener('click', e => {
+      const b = e.target.closest('.swap-hook-btn'); if (!b) return;
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      c.title = b.dataset.hook;
+      document.getElementById('singleTitle').textContent = c.title;
+      renderClips();
+      showToast('Hook title updated!');
+    });
+    document.querySelectorAll('.copy-field-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const c = state.clips[state.activeClipIndex]; if (!c) return;
+        const f = b.dataset.copy;
+        copyText(f === 'title' ? c.title : (f === 'caption' ? c.caption : c.hashtags));
+      });
+    });
+    document.getElementById('shareCopyAllBtn').addEventListener('click', () => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      copyText(`${c.title}\n\n${c.caption}\n\n${c.hashtags}`);
+    });
+    document.getElementById('saveGalleryBtn').addEventListener('click', exportClipWebm);
+    document.getElementById('downloadSrtBtn').addEventListener('click', () => {
+      const c = state.clips[state.activeClipIndex]; if (!c || !c.segments) return;
+      const toSrt = s => {
+        const x = Math.max(0, s - c.startSec);
+        return `${String(Math.floor(x/3600)).padStart(2,'0')}:${String(Math.floor((x%3600)/60)).padStart(2,'0')}:${String(Math.floor(x%60)).padStart(2,'0')},${String(Math.floor((x%1)*1000)).padStart(3,'0')}`;
+      };
+      const srt = c.segments.map((sg, i) => `${i + 1}\n${toSrt(sg.start)} --> ${toSrt(sg.end)}\n${sg.text}\n`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([srt], { type: 'text/plain' }));
+      a.download = `long2viral_${state.activeClipIndex + 1}.srt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('SRT downloaded!');
+    });
+    document.getElementById('downloadCoverBtn').addEventListener('click', () => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      const cov = document.createElement('canvas');
+      cov.width = 540; cov.height = 960;
+      const cctx = cov.getContext('2d');
+      cctx.drawImage(document.getElementById('clipCanvas'), 0, 0);
+      const g = cctx.createLinearGradient(0, 120, 0, 960);
+      g.addColorStop(0, 'rgba(6,8,12,0.55)'); g.addColorStop(0.5, 'rgba(6,8,12,0.35)'); g.addColorStop(1, 'rgba(6,8,12,0.88)');
+      cctx.fillStyle = g; cctx.fillRect(0, 0, 540, 960);
+      cctx.strokeStyle = state.highlightColor; cctx.lineWidth = 10; cctx.strokeRect(14, 14, 512, 932);
+      cctx.fillStyle = state.highlightColor;
+      cctx.beginPath(); cctx.roundRect(185, 86, 170, 38, 19); cctx.fill();
+      cctx.fillStyle = '#060904'; cctx.font = '800 18px Inter, sans-serif'; cctx.textAlign = 'center';
+      cctx.fillText(`VIRAL SCORE ${c.score}`, 270, 111);
+      cctx.fillStyle = '#ffffff'; cctx.font = '900 38px Inter, sans-serif';
+      const words = String(c.title || '').toUpperCase().split(/\s+/);
+      let ln = '', ys = 430;
+      words.forEach(w => {
+        const test = ln ? ln + ' ' + w : w;
+        if (cctx.measureText(test).width > 440) {
+          cctx.strokeStyle = 'rgba(0,0,0,0.9)'; cctx.lineWidth = 8;
+          cctx.strokeText(ln, 270, ys); cctx.fillText(ln, 270, ys);
+          ln = w; ys += 48;
+        } else ln = test;
+      });
+      if (ln) { cctx.strokeStyle = 'rgba(0,0,0,0.9)'; cctx.lineWidth = 8; cctx.strokeText(ln, 270, ys); cctx.fillText(ln, 270, ys); }
+      const a = document.createElement('a');
+      a.href = cov.toDataURL('image/png');
+      a.download = `long2viral_cover_${state.activeClipIndex + 1}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Cover Thumbnail (.png) downloaded!');
+    });
+    document.getElementById('batchExportBtn').addEventListener('click', () => {
+      if (!state.clips.length) { showToast('No clips to export'); return; }
+      const bundle = state.clips.map((c, i) => {
+        const srt = (c.segments || []).map((sg, j) => `${j + 1}. [${fmtTime(sg.start)} -> ${fmtTime(sg.end)}] ${sg.text}`).join('\n');
+        return `=== CLIP ${i + 1} (Score ${c.score} | ${fmtTime(c.startSec)}-${fmtTime(c.endSec)}) ===\nTitle: ${c.title}\nCaption: ${c.caption}\nHashtags: ${c.hashtags}\nAlt Hooks: ${(c.altHooks || []).join(' | ')}\nSubtitles:\n${srt}\n`;
+      }).join('\n----------------------------------------\n\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bundle], { type: 'text/plain' }));
+      a.download = 'long2viral_all_clips_pack.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast(`Exported all ${state.clips.length} clips pack!`);
+    });
+    document.getElementById('deleteClipBtn').addEventListener('click', () => {
+      state.clips.splice(state.activeClipIndex, 1);
+      renderClips();
+      showScreen('screenClips');
+      showToast('Clip deleted.');
+    });
+
+    document.getElementById('openEditClipBtn').addEventListener('click', () => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      document.getElementById('editTrimStart').value = c.startSec;
+      document.getElementById('editTrimEnd').value = c.endSec;
+      showScreen('screenEditClip');
+    });
+    document.getElementById('editLayoutBtns').addEventListener('click', e => {
+      const b = e.target.closest('.elayout-btn'); if (!b) return;
+      document.querySelectorAll('.elayout-btn').forEach(x => x.className = 'elayout-btn py-2.5 rounded-xl text-xs font-bold app-card');
+      b.className = 'elayout-btn py-2.5 rounded-xl text-xs font-bold accent-btn';
+      state.layout = b.dataset.layout;
+    });
+    document.getElementById('editResBtns').addEventListener('click', e => {
+      const b = e.target.closest('.eres-btn'); if (!b) return;
+      document.querySelectorAll('.eres-btn').forEach(x => x.className = 'eres-btn py-2 rounded-xl text-xs font-bold app-card');
+      b.className = 'eres-btn py-2 rounded-xl text-xs font-bold accent-btn';
+      state.resolution = b.dataset.eres;
+    });
+    document.getElementById('saveRemakeBtn').addEventListener('click', () => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      const s = Math.max(0, Number(document.getElementById('editTrimStart').value) || 0);
+      const en = Math.max(s + 1, Number(document.getElementById('editTrimEnd').value) || s + 10);
+      c.startSec = s; c.endSec = en;
+      renderClips();
+      openSingleClip(state.activeClipIndex);
+      showToast('Clip updated!');
+    });
+
+
+    const THEME_PALETTES = {
+      '#a3e635': { acc: '#a3e635', acc2: '#10b981', glow: 'rgba(163,230,53,0.22)', tones: ['#a3e635', '#34d399', '#22d3ee', '#fbbf24', '#f472b6', '#38bdf8'] },
+      '#fb923c': { acc: '#fb923c', acc2: '#f59e0b', glow: 'rgba(251,146,60,0.24)', tones: ['#fb923c', '#fbbf24', '#f43f5e', '#a3e635', '#e879f9', '#38bdf8'] },
+      '#c084fc': { acc: '#c084fc', acc2: '#6366f1', glow: 'rgba(192,132,252,0.24)', tones: ['#c084fc', '#818cf8', '#22d3ee', '#f472b6', '#fbbf24', '#34d399'] },
+      '#2dd4bf': { acc: '#2dd4bf', acc2: '#06b6d4', glow: 'rgba(45,212,191,0.24)', tones: ['#2dd4bf', '#22d3ee', '#a3e635', '#818cf8', '#fb923c', '#f472b6'] },
+      '#f472b6': { acc: '#f472b6', acc2: '#e11d48', glow: 'rgba(244,114,182,0.24)', tones: ['#f472b6', '#fb7185', '#c084fc', '#fbbf24', '#22d3ee', '#34d399'] },
+      '#38bdf8': { acc: '#38bdf8', acc2: '#3b82f6', glow: 'rgba(56,189,248,0.24)', tones: ['#38bdf8', '#60a5fa', '#2dd4bf', '#c084fc', '#fbbf24', '#f472b6'] }
+    };
+    function hexToSoft(hex) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
+      return `rgba(${r}, ${g}, ${b}, 0.15)`;
+    }
+
+    function applyAccentTheme(acc, acc2, glow) {
+      const pal = THEME_PALETTES[acc] || { acc, acc2, glow, tones: [acc, acc2, '#22d3ee', '#fbbf24', '#f472b6', '#38bdf8'] };
+      const root = document.documentElement.style;
+      root.setProperty('--accent', pal.acc);
+      root.setProperty('--accent-2', pal.acc2);
+      root.setProperty('--accent-glow', pal.glow);
+      root.setProperty('--accent-soft', hexToSoft(pal.acc));
+      pal.tones.forEach((col, i) => {
+        root.setProperty(`--tone-${i + 1}`, col);
+        root.setProperty(`--tone-${i + 1}-soft`, hexToSoft(col));
+      });
+      state.highlightColor = pal.acc;
+      state.accent2 = pal.acc2;
+      safeStorage.set('long2viral_accent', JSON.stringify({ acc: pal.acc, acc2: pal.acc2, glow: pal.glow }));
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => showScreen('screenSettings'));
+    document.getElementById('themeModeBtns').addEventListener('click', e => {
+      const b = e.target.closest('.tmode-btn'); if (!b) return;
+      document.querySelectorAll('.tmode-btn').forEach(x => x.className = 'tmode-btn py-2 rounded-xl text-xs font-bold app-sub');
+      b.className = 'tmode-btn py-2 rounded-xl text-xs font-bold accent-btn';
+      const mode = b.dataset.theme;
+      const isLight = mode === 'light' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+    });
+    document.getElementById('accentColorSwatches').addEventListener('click', e => {
+      const b = e.target.closest('.acc-swatch'); if (!b) return;
+      document.querySelectorAll('.acc-swatch span:first-child').forEach(x => x.classList.remove('ring-2', 'ring-white'));
+      b.querySelector('span:first-child').classList.add('ring-2', 'ring-white');
+      applyAccentTheme(b.dataset.acc, b.dataset.acc2, b.dataset.glow);
+      showToast('Gradient theme updated!');
+    });
+    document.getElementById('speechEngineBtns').addEventListener('click', e => {
+      const b = e.target.closest('.seng-btn'); if (!b) return;
+      document.querySelectorAll('.seng-btn').forEach(x => x.className = 'seng-btn p-2.5 rounded-xl text-left app-sub');
+      b.className = 'seng-btn p-2.5 rounded-xl text-left accent-pill';
+      showToast('Engine updated!');
+    });
+    document.getElementById('settingsFaceFinderToggle').addEventListener('change', e => {
+      state.autoFaceTrack = e.target.checked;
+      showToast(state.autoFaceTrack ? 'Auto Speaker Tracking ON' : 'Center Crop ON');
+    });
+    document.getElementById('settingsQualityBtns').addEventListener('click', e => {
+      const b = e.target.closest('.sq-btn'); if (!b) return;
+      document.querySelectorAll('.sq-btn').forEach(x => x.className = 'sq-btn py-1.5 rounded-xl text-xs font-bold app-sub');
+      b.className = 'sq-btn py-1.5 rounded-xl text-xs font-bold accent-btn';
+      state.resolution = b.dataset.sq;
+    });
+    document.getElementById('settingsKeyBtn').addEventListener('click', () => document.getElementById('keyModal').classList.remove('hidden'));
+    document.getElementById('closeKeyModalBtn').addEventListener('click', () => document.getElementById('keyModal').classList.add('hidden'));
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const k = document.getElementById('apiKeyInput').value.trim();
+      if (!k) { showToast('Enter a valid key'); return; }
+      state.apiKey = k; safeStorage.set('long2viral_gemini_key', k); updateKeyLabels();
+      document.getElementById('keyModal').classList.add('hidden');
+      showToast('Gemini AI key saved!');
+    });
+    document.getElementById('removeKeyBtn').addEventListener('click', () => {
+      state.apiKey = ''; safeStorage.remove('long2viral_gemini_key'); updateKeyLabels();
+      document.getElementById('keyModal').classList.add('hidden');
+      showToast('API key removed.');
+    });
+    document.getElementById('resetAppBtn').addEventListener('click', () => {
+      state.apiKey = ''; safeStorage.remove('long2viral_gemini_key'); updateKeyLabels();
+      state.clips = JSON.parse(JSON.stringify(DEMO_CLIPS));
+      renderClips();
+      showToast('App reset complete!');
+    });
+
+    let deferredInstallPrompt = null;
+    try {
+      const manifestObj = {
+        name: 'Long2Viral — AI Shorts Studio',
+        short_name: 'Long2Viral',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#06080c',
+        theme_color: '#a3e635'
+      };
+      document.getElementById('pwaManifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
+    } catch (e) {}
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+    document.getElementById('installPwaBtn').addEventListener('click', async () => {
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
+      else { showToast('Browser menu (⋮) se "Add to Home screen" tap karein!'); }
+    });
+
+    document.querySelectorAll('.nav-back').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.back)));
+    document.getElementById('navMakeBtn').addEventListener('click', () => showScreen('screenHome'));
+    document.getElementById('navClipsBtn').addEventListener('click', () => { renderClips(); showScreen('screenClips'); });
+    document.getElementById('navSettingsBtn').addEventListener('click', () => showScreen('screenSettings'));
+    document.getElementById('homeDemoBtn').addEventListener('click', () => {
+      state.clips = JSON.parse(JSON.stringify(DEMO_CLIPS));
+      renderClips();
+      showScreen('screenClips');
+      showToast('Demo clips loaded in Your Clips!');
+    });
+
+
+    // AI Studio Voice Enhancer (Web Audio API High-Pass + Presence Boost + Compressor)
+    let _voiceAudioCtx = null, _voiceSource = null, _voiceFilter = null, _voiceBoost = null;
+    function setupStudioVoiceAudio(enable) {
+      try {
+        const vid = document.getElementById('sourceVideo');
+        if (!_voiceAudioCtx && enable) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          _voiceAudioCtx = new AC();
+          _voiceSource = _voiceAudioCtx.createMediaElementSource(vid);
+          _voiceFilter = _voiceAudioCtx.createBiquadFilter();
+          _voiceFilter.type = 'highpass';
+          _voiceFilter.frequency.value = 110;
+          _voiceBoost = _voiceAudioCtx.createBiquadFilter();
+          _voiceBoost.type = 'peaking';
+          _voiceBoost.frequency.value = 3200;
+          _voiceBoost.gain.value = 5.5;
+          const comp = _voiceAudioCtx.createDynamicsCompressor();
+          _voiceSource.connect(_voiceFilter);
+          _voiceFilter.connect(_voiceBoost);
+          _voiceBoost.connect(comp);
+          comp.connect(_voiceAudioCtx.destination);
+        }
+        if (_voiceAudioCtx && _voiceAudioCtx.state === 'suspended') {
+          _voiceAudioCtx.resume().catch(() => {});
+        }
+        if (_voiceFilter && _voiceBoost) {
+          _voiceFilter.frequency.value = enable ? 110 : 10;
+          _voiceBoost.gain.value = enable ? 5.5 : 0;
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('hookBannerToggle').addEventListener('change', e => { state.hookBannerOn = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('autoBrollToggle').addEventListener('change', e => { state.autoBrollOn = e.target.checked; drawCanvas(document.getElementById('lookCanvas'), false); });
+    document.getElementById('studioVoiceToggle').addEventListener('change', e => {
+      state.studioVoiceOn = e.target.checked;
+      setupStudioVoiceAudio(state.studioVoiceOn);
+      showToast(state.studioVoiceOn ? 'Studio Voice Clarity ON!' : 'Standard Audio');
+    });
+
+    // One-Click AI Voice & Caption Dubbing (Hinglish <-> English)
+    document.getElementById('dubClipBtn').addEventListener('click', async () => {
+      const c = state.clips[state.activeClipIndex]; if (!c) return;
+      const btn = document.getElementById('dubClipBtn');
+      btn.disabled = true;
+      try {
+        if (state.apiKey) {
+          showToast('Translating captions & dubbing...');
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Translate/transliterate this clip between Hinglish and English (if mostly English, convert to punchy Hinglish; if Hinglish, convert to crisp English). Return ONLY valid JSON with keys: "title", "caption", "segments" (array of {start,end,text}). Data: ${JSON.stringify({ title: c.title, caption: c.caption, segments: c.segments })}` }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const d = await resp.json();
+          const out = JSON.parse(d?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+          if (out.title) c.title = out.title;
+          if (out.caption) c.caption = out.caption;
+          if (Array.isArray(out.segments)) c.segments = out.segments;
+        } else {
+          // Instant Demo Hinglish <-> English toggle
+          const isEn = !c._dubbedHi;
+          c._dubbedHi = isEn;
+          if (isEn) {
+            c.title = "Shorts Banane Ki Sabse Badi Galti!";
+            c.segments = c.segments.map((sg, i) => ({ ...sg, text: i === 0 ? "EK BADI GALTI JO SAB KARTE HAIN" : (i === 1 ? "PHONE CPU PAR VIDEO RENDER KARNA" : "FREE AI + GPU USE KARO 10X FAST") }));
+          } else {
+            c.title = DEMO_CLIPS[state.activeClipIndex]?.title || c.title;
+            c.segments = DEMO_CLIPS[state.activeClipIndex]?.segments || c.segments;
+          }
+        }
+        openSingleClip(state.activeClipIndex);
+        renderClips();
+        // Speak preview via Web Speech API
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance((c.segments || []).map(x => x.text).join('. '));
+            utter.rate = 1.05;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+        showToast('Dubbed & voice previewed!');
+      } catch (err) {
+        showToast(`Dub error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+
+    document.getElementById('analysisModeBtns').addEventListener('click', e => {
+      const b = e.target.closest('.amode-btn'); if (!b) return;
+      document.querySelectorAll('.amode-btn').forEach(x => x.className = 'amode-btn app-card rounded-2xl p-3 text-left');
+      b.className = 'amode-btn app-card rounded-2xl p-3 text-left accent-border';
+      state.analysisMode = b.dataset.amode;
+      showToast(state.analysisMode === 'voice' ? 'Voice-Only Fast Mode active!' : 'Full Video + Voice Mode active!');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedAcc = safeStorage.get('long2viral_accent');
+      if (savedAcc) {
+        try {
+          const t = JSON.parse(savedAcc);
+          if (t.acc && t.acc2 && t.glow) {
+            applyAccentTheme(t.acc, t.acc2, t.glow);
+            document.querySelectorAll('.acc-swatch').forEach(sw => {
+              sw.querySelector('span:first-child').classList.toggle('ring-2', sw.dataset.acc === t.acc);
+              sw.querySelector('span:first-child').classList.toggle('ring-white', sw.dataset.acc === t.acc);
+            });
+          }
+        } catch (e) {}
+      }
+      lucide.createIcons();
+      updateKeyLabels();
+      renderClips();
+      showScreen('screenHome');
+    });
+  </script>
+</body>
+</html>

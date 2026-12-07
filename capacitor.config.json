@@ -1,0 +1,8 @@
+{
+  "appId": "com.long2viral.app",
+  "appName": "Long2Viral",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
